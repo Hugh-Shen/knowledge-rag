@@ -1,0 +1,18 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+coverage/
+.turbo/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Local uploaded files and application data
+.data/
+
+# Logs
+*.log

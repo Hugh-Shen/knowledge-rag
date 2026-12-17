@@ -1,0 +1,12 @@
+// 负责生成 TypeScript 版本的 Prisma Client。
+// Prisma 7 的 prisma-client Generator 要求显式配置 output。
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+// Prisma 7 中，连接 URL 放在 Prisma Config 中，
+// Schema 只声明数据库类型。
+datasource db {
+  provider = "postgresql"
+}

@@ -1,0 +1,9 @@
+
+# 声明 Monorepo 中参与 Workspace 的项目目录
+packages:
+  - "apps/*"
+  - "packages/*"
+
+# 当本机 pnpm 与根 package.json 中指定的版本不同时，
+# 自动获取并使用项目锁定的 pnpm 版本
+pmOnFail: download

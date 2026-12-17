@@ -1,0 +1,25 @@
+{
+  "name": "@knowledge-rag/config",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./runtime": {
+      "types": "./dist/runtime/index.d.ts",
+      "import": "./dist/runtime/index.js"
+    },
+    "./tsconfig/base": "./tsconfig/base.json",
+    "./eslint": "./eslint/base.mjs",
+    "./prettier": "./prettier/base.mjs"
+  },
+  "files": ["dist", "tsconfig", "eslint", "prettier"],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint src --max-warnings=0",
+    "clean": "node --input-type=module -e \"import { rmSync } from 'node:fs'; rmSync('dist', { recursive: true, force: true });\""
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  }
+}
