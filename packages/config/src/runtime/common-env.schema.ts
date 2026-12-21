@@ -15,3 +15,5 @@ export const commonEnvSchema = z.object({
     .enum(['error', 'warn', 'info', 'debug'])
     .default('info'),
 });
+
+export const STORAGE_ROOT = z.string().min(1).default('./storage');

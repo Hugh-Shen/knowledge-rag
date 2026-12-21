@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { loadApiConfig } from './configuration';
+import { loadApiConfig } from './configuration.js';
 
 @Module({
   imports: [

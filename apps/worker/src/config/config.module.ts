@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { loadWorkerConfig } from './configuration';
+import { loadWorkerConfig } from './configuration.js';
 
 @Module({
   imports: [
