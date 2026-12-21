@@ -1,22 +1,48 @@
 import { NestFactory } from '@nestjs/core';
-import { AppModule } from './app.module.js';
+import { ConfigService } from '@nestjs/config';
+import { RequestMethod } from '@nestjs/common';
 import { Logger } from 'nestjs-pino';
+
+import { AppModule } from './app.module.js';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter.js';
+import { setupSwagger } from './config/swagger.config.js';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule, { bufferLogs: true });
+  const app = await NestFactory.create(AppModule, {
+    bufferLogs: true,
+  });
 
-  // 将 NestJS 内置日志输出交给 Pino。
+  const configService = app.get(ConfigService);
+
   app.useLogger(app.get(Logger));
 
-  // 全局异常过滤器。
   app.useGlobalFilters(
     app.get(AllExceptionsFilter),
   );
 
-  // 让 NestJS 在进程退出时执行生命周期钩子。
+  app.setGlobalPrefix('api/v1', {
+    exclude: [
+      {
+        path: 'health/live',
+        method: RequestMethod.GET,
+      },
+      {
+        path: 'health/ready',
+        method: RequestMethod.GET,
+      },
+    ],
+  });
+
+  setupSwagger(
+    app,
+    configService.getOrThrow<string>('NODE_ENV'),
+  );
+
   app.enableShutdownHooks();
 
-  await app.listen(process.env.PORT ?? 3000);
+  await app.listen(
+    configService.getOrThrow<number>('PORT'),
+  );
 }
+
 await bootstrap();

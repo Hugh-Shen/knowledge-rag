@@ -1,16 +1,20 @@
 import { randomUUID } from 'node:crypto';
 import type { Params } from 'nestjs-pino';
 
+export type LogLevel = 'error' | 'warn' | 'info' | 'debug';
+
 export function createPinoOptions(
   environment: string,
+  logLevel: LogLevel,
 ): Params {
   const isProduction = environment === 'production';
 
   return {
     pinoHttp: {
-      level: isProduction ? 'info' : 'debug',
+      // 由统一环境变量控制日志级别。
+      level: logLevel,
 
-      // 接受符合要求的外部 requestId，否则由服务端生成。
+      // 优先接受合法的上游 requestId，否则由当前服务生成。
       genReqId(req) {
         const incomingId = req.headers['x-request-id'];
 
@@ -25,7 +29,7 @@ export function createPinoOptions(
         return randomUUID();
       },
 
-      // 让请求日志和响应日志保持精简。
+      // 只保留排查问题需要的请求字段。
       serializers: {
         req(req) {
           return {
@@ -41,7 +45,7 @@ export function createPinoOptions(
         },
       },
 
-      // 不允许敏感请求头进入日志。
+      // 避免认证凭证、Cookie 等敏感数据进入日志。
       redact: {
         paths: [
           'req.headers.authorization',
@@ -51,8 +55,7 @@ export function createPinoOptions(
         censor: '[REDACTED]',
       },
 
-      // 开发环境美化输出，生产环境输出标准 JSON。
-      // 生产环境通过展开语法省略 transport，避免在 exactOptionalPropertyTypes 下显式传入 undefined。
+      // 本地开发输出易读文本，生产环境输出标准 JSON。
       ...(isProduction
         ? {}
         : {
@@ -66,7 +69,7 @@ export function createPinoOptions(
             },
           }),
 
-      // 不记录健康检查的高频请求。
+      // 健康检查会被基础设施频繁调用，不记录为普通 HTTP 请求日志。
       autoLogging: {
         ignore: (req) => req.url?.startsWith('/health') ?? false,
       },

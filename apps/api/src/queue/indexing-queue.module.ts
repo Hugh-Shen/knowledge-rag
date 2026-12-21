@@ -61,6 +61,6 @@ import { QueueSmokeTestController } from './queue-smoke-test.controller.js';
 
   providers: [IndexingQueueService],
 
-  exports: [IndexingQueueService],
+  exports: [IndexingQueueService, BullModule],
 })
 export class IndexingQueueModule {}

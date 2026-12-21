@@ -1,16 +1,15 @@
 import { Module } from '@nestjs/common';
+import { LoggingModule } from '@knowledge-rag/config/logging';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { WorkerConfigModule } from './config/config.module.js';
 import { IndexingQueueModule } from './queue/indexing-queue.module.js';
-import { IndexingLoggerModule } from './logger/indexing-logger.module.js';
-
 
 @Module({
   imports: [
-    WorkerConfigModule, 
+    WorkerConfigModule,
+    LoggingModule,
     IndexingQueueModule,
-    IndexingLoggerModule,
   ],
   controllers: [AppController],
   providers: [AppService],
