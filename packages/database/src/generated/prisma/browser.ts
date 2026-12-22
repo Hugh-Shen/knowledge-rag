@@ -62,3 +62,18 @@ export type Chunk = Prisma.ChunkModel
  * 
  */
 export type IndexingJob = Prisma.IndexingJobModel
+/**
+ * Model Conversation
+ * 
+ */
+export type Conversation = Prisma.ConversationModel
+/**
+ * Model Message
+ * 
+ */
+export type Message = Prisma.MessageModel
+/**
+ * Model GenerationRun
+ * 
+ */
+export type GenerationRun = Prisma.GenerationRunModel

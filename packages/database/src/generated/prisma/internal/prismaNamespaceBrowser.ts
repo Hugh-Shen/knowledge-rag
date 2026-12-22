@@ -59,7 +59,10 @@ export const ModelName = {
   Document: 'Document',
   DocumentVersion: 'DocumentVersion',
   Chunk: 'Chunk',
-  IndexingJob: 'IndexingJob'
+  IndexingJob: 'IndexingJob',
+  Conversation: 'Conversation',
+  Message: 'Message',
+  GenerationRun: 'GenerationRun'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -226,6 +229,59 @@ export const IndexingJobScalarFieldEnum = {
 } as const
 
 export type IndexingJobScalarFieldEnum = (typeof IndexingJobScalarFieldEnum)[keyof typeof IndexingJobScalarFieldEnum]
+
+
+export const ConversationScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  userId: 'userId',
+  knowledgeBaseId: 'knowledgeBaseId',
+  title: 'title',
+  lastMessageAt: 'lastMessageAt',
+  lastMessageSequence: 'lastMessageSequence',
+  archivedAt: 'archivedAt',
+  deletedAt: 'deletedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ConversationScalarFieldEnum = (typeof ConversationScalarFieldEnum)[keyof typeof ConversationScalarFieldEnum]
+
+
+export const MessageScalarFieldEnum = {
+  id: 'id',
+  conversationId: 'conversationId',
+  sequence: 'sequence',
+  role: 'role',
+  content: 'content',
+  structuredContent: 'structuredContent',
+  status: 'status',
+  idempotencyKey: 'idempotencyKey',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type MessageScalarFieldEnum = (typeof MessageScalarFieldEnum)[keyof typeof MessageScalarFieldEnum]
+
+
+export const GenerationRunScalarFieldEnum = {
+  id: 'id',
+  conversationId: 'conversationId',
+  userMessageId: 'userMessageId',
+  assistantMessageId: 'assistantMessageId',
+  model: 'model',
+  promptVersion: 'promptVersion',
+  status: 'status',
+  evidenceSnapshot: 'evidenceSnapshot',
+  tokenUsage: 'tokenUsage',
+  latencyMs: 'latencyMs',
+  error: 'error',
+  startedAt: 'startedAt',
+  completedAt: 'completedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type GenerationRunScalarFieldEnum = (typeof GenerationRunScalarFieldEnum)[keyof typeof GenerationRunScalarFieldEnum]
 
 
 export const SortOrder = {

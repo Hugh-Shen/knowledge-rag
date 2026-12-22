@@ -193,6 +193,7 @@ export type TenantMembershipWhereInput = {
   tenant?: Prisma.XOR<Prisma.TenantScalarRelationFilter, Prisma.TenantWhereInput>
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   knowledgeBaseMemberships?: Prisma.KnowledgeBaseMembershipListRelationFilter
+  conversations?: Prisma.ConversationListRelationFilter
 }
 
 export type TenantMembershipOrderByWithRelationInput = {
@@ -205,6 +206,7 @@ export type TenantMembershipOrderByWithRelationInput = {
   tenant?: Prisma.TenantOrderByWithRelationInput
   user?: Prisma.UserOrderByWithRelationInput
   knowledgeBaseMemberships?: Prisma.KnowledgeBaseMembershipOrderByRelationAggregateInput
+  conversations?: Prisma.ConversationOrderByRelationAggregateInput
 }
 
 export type TenantMembershipWhereUniqueInput = Prisma.AtLeast<{
@@ -221,6 +223,7 @@ export type TenantMembershipWhereUniqueInput = Prisma.AtLeast<{
   tenant?: Prisma.XOR<Prisma.TenantScalarRelationFilter, Prisma.TenantWhereInput>
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   knowledgeBaseMemberships?: Prisma.KnowledgeBaseMembershipListRelationFilter
+  conversations?: Prisma.ConversationListRelationFilter
 }, "tenantId_userId">
 
 export type TenantMembershipOrderByWithAggregationInput = {
@@ -255,6 +258,7 @@ export type TenantMembershipCreateInput = {
   tenant: Prisma.TenantCreateNestedOneWithoutMembershipsInput
   user: Prisma.UserCreateNestedOneWithoutTenantMembershipsInput
   knowledgeBaseMemberships?: Prisma.KnowledgeBaseMembershipCreateNestedManyWithoutTenantMembershipInput
+  conversations?: Prisma.ConversationCreateNestedManyWithoutTenantMembershipInput
 }
 
 export type TenantMembershipUncheckedCreateInput = {
@@ -265,6 +269,7 @@ export type TenantMembershipUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   knowledgeBaseMemberships?: Prisma.KnowledgeBaseMembershipUncheckedCreateNestedManyWithoutTenantMembershipInput
+  conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutTenantMembershipInput
 }
 
 export type TenantMembershipUpdateInput = {
@@ -275,6 +280,7 @@ export type TenantMembershipUpdateInput = {
   tenant?: Prisma.TenantUpdateOneRequiredWithoutMembershipsNestedInput
   user?: Prisma.UserUpdateOneRequiredWithoutTenantMembershipsNestedInput
   knowledgeBaseMemberships?: Prisma.KnowledgeBaseMembershipUpdateManyWithoutTenantMembershipNestedInput
+  conversations?: Prisma.ConversationUpdateManyWithoutTenantMembershipNestedInput
 }
 
 export type TenantMembershipUncheckedUpdateInput = {
@@ -285,6 +291,7 @@ export type TenantMembershipUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   knowledgeBaseMemberships?: Prisma.KnowledgeBaseMembershipUncheckedUpdateManyWithoutTenantMembershipNestedInput
+  conversations?: Prisma.ConversationUncheckedUpdateManyWithoutTenantMembershipNestedInput
 }
 
 export type TenantMembershipCreateManyInput = {
@@ -465,6 +472,20 @@ export type TenantMembershipUpdateOneRequiredWithoutKnowledgeBaseMembershipsNest
   update?: Prisma.XOR<Prisma.XOR<Prisma.TenantMembershipUpdateToOneWithWhereWithoutKnowledgeBaseMembershipsInput, Prisma.TenantMembershipUpdateWithoutKnowledgeBaseMembershipsInput>, Prisma.TenantMembershipUncheckedUpdateWithoutKnowledgeBaseMembershipsInput>
 }
 
+export type TenantMembershipCreateNestedOneWithoutConversationsInput = {
+  create?: Prisma.XOR<Prisma.TenantMembershipCreateWithoutConversationsInput, Prisma.TenantMembershipUncheckedCreateWithoutConversationsInput>
+  connectOrCreate?: Prisma.TenantMembershipCreateOrConnectWithoutConversationsInput
+  connect?: Prisma.TenantMembershipWhereUniqueInput
+}
+
+export type TenantMembershipUpdateOneRequiredWithoutConversationsNestedInput = {
+  create?: Prisma.XOR<Prisma.TenantMembershipCreateWithoutConversationsInput, Prisma.TenantMembershipUncheckedCreateWithoutConversationsInput>
+  connectOrCreate?: Prisma.TenantMembershipCreateOrConnectWithoutConversationsInput
+  upsert?: Prisma.TenantMembershipUpsertWithoutConversationsInput
+  connect?: Prisma.TenantMembershipWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TenantMembershipUpdateToOneWithWhereWithoutConversationsInput, Prisma.TenantMembershipUpdateWithoutConversationsInput>, Prisma.TenantMembershipUncheckedUpdateWithoutConversationsInput>
+}
+
 export type TenantMembershipCreateWithoutUserInput = {
   role: $Enums.TenantRole
   status?: $Enums.MembershipStatus
@@ -472,6 +493,7 @@ export type TenantMembershipCreateWithoutUserInput = {
   updatedAt?: Date | string
   tenant: Prisma.TenantCreateNestedOneWithoutMembershipsInput
   knowledgeBaseMemberships?: Prisma.KnowledgeBaseMembershipCreateNestedManyWithoutTenantMembershipInput
+  conversations?: Prisma.ConversationCreateNestedManyWithoutTenantMembershipInput
 }
 
 export type TenantMembershipUncheckedCreateWithoutUserInput = {
@@ -481,6 +503,7 @@ export type TenantMembershipUncheckedCreateWithoutUserInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   knowledgeBaseMemberships?: Prisma.KnowledgeBaseMembershipUncheckedCreateNestedManyWithoutTenantMembershipInput
+  conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutTenantMembershipInput
 }
 
 export type TenantMembershipCreateOrConnectWithoutUserInput = {
@@ -528,6 +551,7 @@ export type TenantMembershipCreateWithoutTenantInput = {
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutTenantMembershipsInput
   knowledgeBaseMemberships?: Prisma.KnowledgeBaseMembershipCreateNestedManyWithoutTenantMembershipInput
+  conversations?: Prisma.ConversationCreateNestedManyWithoutTenantMembershipInput
 }
 
 export type TenantMembershipUncheckedCreateWithoutTenantInput = {
@@ -537,6 +561,7 @@ export type TenantMembershipUncheckedCreateWithoutTenantInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   knowledgeBaseMemberships?: Prisma.KnowledgeBaseMembershipUncheckedCreateNestedManyWithoutTenantMembershipInput
+  conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutTenantMembershipInput
 }
 
 export type TenantMembershipCreateOrConnectWithoutTenantInput = {
@@ -572,6 +597,7 @@ export type TenantMembershipCreateWithoutKnowledgeBaseMembershipsInput = {
   updatedAt?: Date | string
   tenant: Prisma.TenantCreateNestedOneWithoutMembershipsInput
   user: Prisma.UserCreateNestedOneWithoutTenantMembershipsInput
+  conversations?: Prisma.ConversationCreateNestedManyWithoutTenantMembershipInput
 }
 
 export type TenantMembershipUncheckedCreateWithoutKnowledgeBaseMembershipsInput = {
@@ -581,6 +607,7 @@ export type TenantMembershipUncheckedCreateWithoutKnowledgeBaseMembershipsInput 
   status?: $Enums.MembershipStatus
   createdAt?: Date | string
   updatedAt?: Date | string
+  conversations?: Prisma.ConversationUncheckedCreateNestedManyWithoutTenantMembershipInput
 }
 
 export type TenantMembershipCreateOrConnectWithoutKnowledgeBaseMembershipsInput = {
@@ -606,6 +633,7 @@ export type TenantMembershipUpdateWithoutKnowledgeBaseMembershipsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tenant?: Prisma.TenantUpdateOneRequiredWithoutMembershipsNestedInput
   user?: Prisma.UserUpdateOneRequiredWithoutTenantMembershipsNestedInput
+  conversations?: Prisma.ConversationUpdateManyWithoutTenantMembershipNestedInput
 }
 
 export type TenantMembershipUncheckedUpdateWithoutKnowledgeBaseMembershipsInput = {
@@ -615,6 +643,63 @@ export type TenantMembershipUncheckedUpdateWithoutKnowledgeBaseMembershipsInput 
   status?: Prisma.EnumMembershipStatusFieldUpdateOperationsInput | $Enums.MembershipStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  conversations?: Prisma.ConversationUncheckedUpdateManyWithoutTenantMembershipNestedInput
+}
+
+export type TenantMembershipCreateWithoutConversationsInput = {
+  role: $Enums.TenantRole
+  status?: $Enums.MembershipStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  tenant: Prisma.TenantCreateNestedOneWithoutMembershipsInput
+  user: Prisma.UserCreateNestedOneWithoutTenantMembershipsInput
+  knowledgeBaseMemberships?: Prisma.KnowledgeBaseMembershipCreateNestedManyWithoutTenantMembershipInput
+}
+
+export type TenantMembershipUncheckedCreateWithoutConversationsInput = {
+  tenantId: string
+  userId: string
+  role: $Enums.TenantRole
+  status?: $Enums.MembershipStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  knowledgeBaseMemberships?: Prisma.KnowledgeBaseMembershipUncheckedCreateNestedManyWithoutTenantMembershipInput
+}
+
+export type TenantMembershipCreateOrConnectWithoutConversationsInput = {
+  where: Prisma.TenantMembershipWhereUniqueInput
+  create: Prisma.XOR<Prisma.TenantMembershipCreateWithoutConversationsInput, Prisma.TenantMembershipUncheckedCreateWithoutConversationsInput>
+}
+
+export type TenantMembershipUpsertWithoutConversationsInput = {
+  update: Prisma.XOR<Prisma.TenantMembershipUpdateWithoutConversationsInput, Prisma.TenantMembershipUncheckedUpdateWithoutConversationsInput>
+  create: Prisma.XOR<Prisma.TenantMembershipCreateWithoutConversationsInput, Prisma.TenantMembershipUncheckedCreateWithoutConversationsInput>
+  where?: Prisma.TenantMembershipWhereInput
+}
+
+export type TenantMembershipUpdateToOneWithWhereWithoutConversationsInput = {
+  where?: Prisma.TenantMembershipWhereInput
+  data: Prisma.XOR<Prisma.TenantMembershipUpdateWithoutConversationsInput, Prisma.TenantMembershipUncheckedUpdateWithoutConversationsInput>
+}
+
+export type TenantMembershipUpdateWithoutConversationsInput = {
+  role?: Prisma.EnumTenantRoleFieldUpdateOperationsInput | $Enums.TenantRole
+  status?: Prisma.EnumMembershipStatusFieldUpdateOperationsInput | $Enums.MembershipStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tenant?: Prisma.TenantUpdateOneRequiredWithoutMembershipsNestedInput
+  user?: Prisma.UserUpdateOneRequiredWithoutTenantMembershipsNestedInput
+  knowledgeBaseMemberships?: Prisma.KnowledgeBaseMembershipUpdateManyWithoutTenantMembershipNestedInput
+}
+
+export type TenantMembershipUncheckedUpdateWithoutConversationsInput = {
+  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumTenantRoleFieldUpdateOperationsInput | $Enums.TenantRole
+  status?: Prisma.EnumMembershipStatusFieldUpdateOperationsInput | $Enums.MembershipStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  knowledgeBaseMemberships?: Prisma.KnowledgeBaseMembershipUncheckedUpdateManyWithoutTenantMembershipNestedInput
 }
 
 export type TenantMembershipCreateManyUserInput = {
@@ -632,6 +717,7 @@ export type TenantMembershipUpdateWithoutUserInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tenant?: Prisma.TenantUpdateOneRequiredWithoutMembershipsNestedInput
   knowledgeBaseMemberships?: Prisma.KnowledgeBaseMembershipUpdateManyWithoutTenantMembershipNestedInput
+  conversations?: Prisma.ConversationUpdateManyWithoutTenantMembershipNestedInput
 }
 
 export type TenantMembershipUncheckedUpdateWithoutUserInput = {
@@ -641,6 +727,7 @@ export type TenantMembershipUncheckedUpdateWithoutUserInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   knowledgeBaseMemberships?: Prisma.KnowledgeBaseMembershipUncheckedUpdateManyWithoutTenantMembershipNestedInput
+  conversations?: Prisma.ConversationUncheckedUpdateManyWithoutTenantMembershipNestedInput
 }
 
 export type TenantMembershipUncheckedUpdateManyWithoutUserInput = {
@@ -666,6 +753,7 @@ export type TenantMembershipUpdateWithoutTenantInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutTenantMembershipsNestedInput
   knowledgeBaseMemberships?: Prisma.KnowledgeBaseMembershipUpdateManyWithoutTenantMembershipNestedInput
+  conversations?: Prisma.ConversationUpdateManyWithoutTenantMembershipNestedInput
 }
 
 export type TenantMembershipUncheckedUpdateWithoutTenantInput = {
@@ -675,6 +763,7 @@ export type TenantMembershipUncheckedUpdateWithoutTenantInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   knowledgeBaseMemberships?: Prisma.KnowledgeBaseMembershipUncheckedUpdateManyWithoutTenantMembershipNestedInput
+  conversations?: Prisma.ConversationUncheckedUpdateManyWithoutTenantMembershipNestedInput
 }
 
 export type TenantMembershipUncheckedUpdateManyWithoutTenantInput = {
@@ -692,10 +781,12 @@ export type TenantMembershipUncheckedUpdateManyWithoutTenantInput = {
 
 export type TenantMembershipCountOutputType = {
   knowledgeBaseMemberships: number
+  conversations: number
 }
 
 export type TenantMembershipCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   knowledgeBaseMemberships?: boolean | TenantMembershipCountOutputTypeCountKnowledgeBaseMembershipsArgs
+  conversations?: boolean | TenantMembershipCountOutputTypeCountConversationsArgs
 }
 
 /**
@@ -715,6 +806,13 @@ export type TenantMembershipCountOutputTypeCountKnowledgeBaseMembershipsArgs<Ext
   where?: Prisma.KnowledgeBaseMembershipWhereInput
 }
 
+/**
+ * TenantMembershipCountOutputType without action
+ */
+export type TenantMembershipCountOutputTypeCountConversationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ConversationWhereInput
+}
+
 
 export type TenantMembershipSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   tenantId?: boolean
@@ -726,6 +824,7 @@ export type TenantMembershipSelect<ExtArgs extends runtime.Types.Extensions.Inte
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   knowledgeBaseMemberships?: boolean | Prisma.TenantMembership$knowledgeBaseMembershipsArgs<ExtArgs>
+  conversations?: boolean | Prisma.TenantMembership$conversationsArgs<ExtArgs>
   _count?: boolean | Prisma.TenantMembershipCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["tenantMembership"]>
 
@@ -765,6 +864,7 @@ export type TenantMembershipInclude<ExtArgs extends runtime.Types.Extensions.Int
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   knowledgeBaseMemberships?: boolean | Prisma.TenantMembership$knowledgeBaseMembershipsArgs<ExtArgs>
+  conversations?: boolean | Prisma.TenantMembership$conversationsArgs<ExtArgs>
   _count?: boolean | Prisma.TenantMembershipCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type TenantMembershipIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -782,6 +882,7 @@ export type $TenantMembershipPayload<ExtArgs extends runtime.Types.Extensions.In
     tenant: Prisma.$TenantPayload<ExtArgs>
     user: Prisma.$UserPayload<ExtArgs>
     knowledgeBaseMemberships: Prisma.$KnowledgeBaseMembershipPayload<ExtArgs>[]
+    conversations: Prisma.$ConversationPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     tenantId: string
@@ -1187,6 +1288,7 @@ export interface Prisma__TenantMembershipClient<T, Null = never, ExtArgs extends
   tenant<T extends Prisma.TenantDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TenantDefaultArgs<ExtArgs>>): Prisma.Prisma__TenantClient<runtime.Types.Result.GetResult<Prisma.$TenantPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   knowledgeBaseMemberships<T extends Prisma.TenantMembership$knowledgeBaseMembershipsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TenantMembership$knowledgeBaseMembershipsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$KnowledgeBaseMembershipPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  conversations<T extends Prisma.TenantMembership$conversationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TenantMembership$conversationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ConversationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1644,6 +1746,30 @@ export type TenantMembership$knowledgeBaseMembershipsArgs<ExtArgs extends runtim
   take?: number
   skip?: number
   distinct?: Prisma.KnowledgeBaseMembershipScalarFieldEnum | Prisma.KnowledgeBaseMembershipScalarFieldEnum[]
+}
+
+/**
+ * TenantMembership.conversations
+ */
+export type TenantMembership$conversationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Conversation
+   */
+  select?: Prisma.ConversationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Conversation
+   */
+  omit?: Prisma.ConversationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ConversationInclude<ExtArgs> | null
+  where?: Prisma.ConversationWhereInput
+  orderBy?: Prisma.ConversationOrderByWithRelationInput | Prisma.ConversationOrderByWithRelationInput[]
+  cursor?: Prisma.ConversationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ConversationScalarFieldEnum | Prisma.ConversationScalarFieldEnum[]
 }
 
 /**

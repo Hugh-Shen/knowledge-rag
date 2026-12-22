@@ -139,6 +139,8 @@ model TenantMembership {
   // 用户在租户内加入的知识库成员关系。
   knowledgeBaseMemberships KnowledgeBaseMembership[]
 
+  conversations Conversation[]
+
   @@id([tenantId, userId])
   @@index([userId, status], map: "tenant_memberships_user_status_idx")
   @@map("tenant_memberships")
@@ -172,6 +174,8 @@ model KnowledgeBase {
   memberships KnowledgeBaseMembership[]
 
   documents Document[]
+
+  conversations Conversation[]
 
   // 供 KnowledgeBaseMembership 建立复合外键使用。
   @@unique([id, tenantId], map: "knowledge_bases_id_tenant_id_key")
@@ -498,4 +502,182 @@ model IndexingJob {
   @@index([status, createdAt], map: "indexing_jobs_status_created_idx")
   @@index([documentVersionId, status], map: "indexing_jobs_version_status_idx")
   @@map("indexing_jobs")
+}
+
+// 消息角色。
+enum MessageRole {
+  USER
+  ASSISTANT
+
+  @@map("message_role")
+}
+
+// 消息生命周期状态。
+enum MessageStatus {
+  PENDING
+  STREAMING
+  COMPLETED
+  FAILED
+  INTERRUPTED
+
+  @@map("message_status")
+}
+
+// 生成过程状态。
+// 与 MessageStatus 分离，分别描述结果记录和执行过程。
+enum GenerationRunStatus {
+  PENDING
+  RUNNING
+  COMPLETED
+  FAILED
+  INTERRUPTED
+
+  @@map("generation_run_status")
+}
+
+// ==============================
+// Conversation
+// ==============================
+
+// 一次独立的持久化对话。
+model Conversation {
+  id String @id @default(uuid()) @db.Uuid
+
+  tenantId String @map("tenant_id") @db.Uuid
+
+  userId String @map("user_id") @db.Uuid
+
+  knowledgeBaseId String @map("knowledge_base_id") @db.Uuid
+
+  title String @default("新会话") @db.VarChar(120)
+
+  // 最后一条消息的创建时间。
+  // 新会话尚无消息，因此允许为空。
+  lastMessageAt DateTime? @map("last_message_at") @db.Timestamptz(3)
+
+  // 消息序列的当前高水位。
+  lastMessageSequence Int @default(0) @map("last_message_sequence")
+
+  archivedAt DateTime? @map("archived_at") @db.Timestamptz(3)
+
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(3)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  // 创建者必须属于当前租户。
+  tenantMembership TenantMembership @relation(fields: [tenantId, userId], references: [tenantId, userId], onDelete: Restrict)
+
+  // 知识库必须属于当前租户。
+  knowledgeBase KnowledgeBase @relation(fields: [knowledgeBaseId, tenantId], references: [id, tenantId], onDelete: Restrict)
+
+  messages Message[]
+
+  generationRuns GenerationRun[]
+
+  // 会话列表按最近消息时间排序。
+  // id 用于相同时间下的稳定排序。
+  @@index([tenantId, userId, deletedAt, lastMessageAt, id], map: "conversations_owner_activity_idx")
+  // 支持按知识库查询会话。
+  @@index([knowledgeBaseId, deletedAt, lastMessageAt], map: "conversations_kb_activity_idx")
+  @@map("conversations")
+}
+
+// ==============================
+// Message
+// ==============================
+
+// 一条用户输入或 AI 最终回答。
+model Message {
+  id String @id @default(uuid()) @db.Uuid
+
+  conversationId String @map("conversation_id") @db.Uuid
+
+  // 同一会话内递增，不允许重复。
+  sequence Int
+
+  role MessageRole
+
+  // Assistant 占位消息允许初始为空字符串。
+  content String @default("") @db.Text
+
+  // 结构化回答，例如 Answer Segments、Evidence IDs、
+  // Uncertainties 等。
+  structuredContent Json? @map("structured_content")
+
+  status MessageStatus @default(PENDING)
+
+  // 主要用于 User Message 的重复请求识别。
+  idempotencyKey String? @map("idempotency_key") @db.VarChar(160)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  // 同一条用户消息可以产生多次生成。
+  generationRunsAsUser GenerationRun[] @relation("GenerationUserMessage")
+
+  // 一条助手消息对应一次生成记录。
+  generationRunAsAssistant GenerationRun? @relation("GenerationAssistantMessage")
+
+  // 同一个会话内消息序号唯一。
+  @@unique([conversationId, sequence], map: "messages_conversation_sequence_key")
+  // 同一个会话内幂等键唯一。
+  // PostgreSQL 允许多个 NULL 值。
+  @@unique([conversationId, idempotencyKey], map: "messages_conversation_idempotency_key")
+  @@index([conversationId, createdAt], map: "messages_conversation_created_idx")
+  @@map("messages")
+}
+
+// ==============================
+// GenerationRun
+// ==============================
+
+// 一次具体的模型生成过程。
+model GenerationRun {
+  id String @id @default(uuid()) @db.Uuid
+
+  conversationId String @map("conversation_id") @db.Uuid
+
+  userMessageId String @map("user_message_id") @db.Uuid
+
+  // 每次生成都对应一条独立的 Assistant Message。
+  assistantMessageId String @unique @map("assistant_message_id") @db.Uuid
+
+  model String @db.VarChar(120)
+
+  promptVersion String @map("prompt_version") @db.VarChar(80)
+
+  status GenerationRunStatus @default(PENDING)
+
+  // 本次生成使用的证据快照。
+  evidenceSnapshot Json? @map("evidence_snapshot")
+
+  // Token 消耗统计。
+  tokenUsage Json? @map("token_usage")
+
+  // 生成耗时，单位毫秒。
+  latencyMs Int? @map("latency_ms")
+
+  // 结构化错误信息，不保存需要保密的内部堆栈。
+  error Json?
+
+  startedAt DateTime? @map("started_at") @db.Timestamptz(3)
+
+  completedAt DateTime? @map("completed_at") @db.Timestamptz(3)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  userMessage Message @relation("GenerationUserMessage", fields: [userMessageId], references: [id], onDelete: Restrict)
+
+  assistantMessage Message @relation("GenerationAssistantMessage", fields: [assistantMessageId], references: [id], onDelete: Restrict)
+
+  @@index([conversationId, createdAt], map: "generation_runs_conversation_created_idx")
+  @@index([status, createdAt], map: "generation_runs_status_created_idx")
+  @@map("generation_runs")
 }

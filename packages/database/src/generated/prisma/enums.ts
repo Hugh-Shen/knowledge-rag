@@ -105,3 +105,33 @@ export const IndexingJobStatus = {
 } as const
 
 export type IndexingJobStatus = (typeof IndexingJobStatus)[keyof typeof IndexingJobStatus]
+
+
+export const MessageRole = {
+  USER: 'USER',
+  ASSISTANT: 'ASSISTANT'
+} as const
+
+export type MessageRole = (typeof MessageRole)[keyof typeof MessageRole]
+
+
+export const MessageStatus = {
+  PENDING: 'PENDING',
+  STREAMING: 'STREAMING',
+  COMPLETED: 'COMPLETED',
+  FAILED: 'FAILED',
+  INTERRUPTED: 'INTERRUPTED'
+} as const
+
+export type MessageStatus = (typeof MessageStatus)[keyof typeof MessageStatus]
+
+
+export const GenerationRunStatus = {
+  PENDING: 'PENDING',
+  RUNNING: 'RUNNING',
+  COMPLETED: 'COMPLETED',
+  FAILED: 'FAILED',
+  INTERRUPTED: 'INTERRUPTED'
+} as const
+
+export type GenerationRunStatus = (typeof GenerationRunStatus)[keyof typeof GenerationRunStatus]
