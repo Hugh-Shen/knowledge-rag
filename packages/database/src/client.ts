@@ -6,19 +6,28 @@ export interface DatabaseClientOptions {
 }
 
 /**
- * 创建当前进程使用的 Prisma Client。
+ * 创建 PostgreSQL Driver Adapter。
  *
- * 不在此处直接读取 process.env。
- * 连接地址由 API / Worker 的配置模块校验后传入。
+ * Prisma 7 通过 Driver Adapter 使用 Node.js 数据库驱动。
  */
-export function createDatabaseClient({
+export function createPostgresAdapter({
   connectionString,
 }: DatabaseClientOptions) {
-  const adapter = new PrismaPg({
+  return new PrismaPg({
     connectionString,
   });
+}
 
+/**
+ * 创建独立 Prisma Client。
+ *
+ * 主要用于需要独立生命周期的脚本或临时任务。
+ * 长期运行的 NestJS 应用统一使用 PrismaService。
+ */
+export function createDatabaseClient(
+  options: DatabaseClientOptions,
+) {
   return new PrismaClient({
-    adapter,
+    adapter: createPostgresAdapter(options),
   });
 }

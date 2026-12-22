@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
-
+import { ConfigService } from '@nestjs/config';
 import { LoggingModule } from '@knowledge-rag/config/logging';
-
+import { DatabaseModule } from '@knowledge-rag/database';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { AppConfigModule } from './config/config.module.js';
@@ -13,10 +13,26 @@ import { AllExceptionsFilter } from './common/filters/all-exceptions.filter.js';
   imports: [
     AppConfigModule,
     LoggingModule,
+    // API 进程的数据库实例。
+    DatabaseModule.forRootAsync({
+      imports: [AppConfigModule],
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService) => ({
+        connectionString:
+          configService.getOrThrow<string>('DATABASE_URL'),
+      }),
+    }),
     IndexingQueueModule,
     HealthModule,
   ],
-  controllers: [AppController],
-  providers: [AppService, AllExceptionsFilter],
+
+  controllers: [
+    AppController,
+  ],
+
+  providers: [
+    AppService,
+    AllExceptionsFilter,
+  ],
 })
 export class AppModule {}
