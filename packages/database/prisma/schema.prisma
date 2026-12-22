@@ -1,12 +1,501 @@
-// 负责生成 TypeScript 版本的 Prisma Client。
-// Prisma 7 的 prisma-client Generator 要求显式配置 output。
+// ==============================
+// Generator & Datasource
+// ==============================
+
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
 }
 
-// Prisma 7 中，连接 URL 放在 Prisma Config 中，
-// Schema 只声明数据库类型。
 datasource db {
   provider = "postgresql"
+}
+
+// ==============================
+// Enums
+// ==============================
+
+enum UserStatus {
+  ACTIVE
+  DISABLED
+
+  @@map("user_status")
+}
+
+enum TenantStatus {
+  ACTIVE
+  SUSPENDED
+
+  @@map("tenant_status")
+}
+
+enum TenantRole {
+  OWNER
+  ADMIN
+
+  @@map("tenant_role")
+}
+
+enum MembershipStatus {
+  ACTIVE
+  SUSPENDED
+  REVOKED
+
+  @@map("membership_status")
+}
+
+// 知识库状态。
+enum KnowledgeBaseStatus {
+  ACTIVE
+  ARCHIVED
+
+  @@map("knowledge_base_status")
+}
+
+// 知识库级角色。
+// 与 TenantRole 的授权范围不同。
+enum KnowledgeBaseRole {
+  ADMIN
+  EDITOR
+  VIEWER
+
+  @@map("knowledge_base_role")
+}
+
+// ==============================
+// User
+// ==============================
+
+model User {
+  id String @id @default(uuid()) @db.Uuid
+
+  email String @unique @db.VarChar(320)
+
+  passwordHash String @map("password_hash") @db.VarChar(255)
+
+  displayName String @map("display_name") @db.VarChar(80)
+
+  status UserStatus @default(ACTIVE)
+
+  emailVerifiedAt DateTime? @map("email_verified_at") @db.Timestamptz(3)
+
+  lastLoginAt DateTime? @map("last_login_at") @db.Timestamptz(3)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  tenantMemberships TenantMembership[]
+
+  @@map("users")
+}
+
+// ==============================
+// Tenant
+// ==============================
+
+model Tenant {
+  id String @id @default(uuid()) @db.Uuid
+
+  name String @db.VarChar(120)
+
+  slug String @unique @db.VarChar(80)
+
+  status TenantStatus @default(ACTIVE)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  memberships TenantMembership[]
+
+  // 一个租户可以有多个知识库。
+  knowledgeBases KnowledgeBase[]
+
+  @@map("tenants")
+}
+
+// ==============================
+// TenantMembership
+// ==============================
+
+model TenantMembership {
+  tenantId String @map("tenant_id") @db.Uuid
+
+  userId String @map("user_id") @db.Uuid
+
+  role TenantRole
+
+  status MembershipStatus @default(ACTIVE)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // 用户在租户内加入的知识库成员关系。
+  knowledgeBaseMemberships KnowledgeBaseMembership[]
+
+  @@id([tenantId, userId])
+  @@index([userId, status], map: "tenant_memberships_user_status_idx")
+  @@map("tenant_memberships")
+}
+
+// ==============================
+// KnowledgeBase
+// ==============================
+
+model KnowledgeBase {
+  id String @id @default(uuid()) @db.Uuid
+
+  // 知识库所属租户。
+  tenantId String @map("tenant_id") @db.Uuid
+
+  name String @db.VarChar(120)
+
+  // 同一租户内唯一。
+  slug String @db.VarChar(80)
+
+  description String? @db.VarChar(500)
+
+  status KnowledgeBaseStatus @default(ACTIVE)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  memberships KnowledgeBaseMembership[]
+
+  documents Document[]
+
+  // 供 KnowledgeBaseMembership 建立复合外键使用。
+  @@unique([id, tenantId], map: "knowledge_bases_id_tenant_id_key")
+  // 同一租户内不能重复使用 slug。
+  @@unique([tenantId, slug], map: "knowledge_bases_tenant_slug_key")
+  // 支持按租户和状态查询知识库。
+  @@index([tenantId, status], map: "knowledge_bases_tenant_status_idx")
+  @@map("knowledge_bases")
+}
+
+// ==============================
+// KnowledgeBaseMembership
+// ==============================
+
+model KnowledgeBaseMembership {
+  knowledgeBaseId String @map("knowledge_base_id") @db.Uuid
+
+  // 冗余保存 tenantId，用来建立复合外键。
+  tenantId String @map("tenant_id") @db.Uuid
+
+  userId String @map("user_id") @db.Uuid
+
+  role KnowledgeBaseRole
+
+  status MembershipStatus @default(ACTIVE)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  // 保证知识库与成员记录属于同一个租户。
+  knowledgeBase KnowledgeBase @relation(fields: [knowledgeBaseId, tenantId], references: [id, tenantId], onDelete: Cascade)
+
+  // 保证用户是该知识库所属租户的成员。
+  tenantMembership TenantMembership @relation(fields: [tenantId, userId], references: [tenantId, userId], onDelete: Cascade)
+
+  // 一个用户在一个知识库中只能有一条成员记录。
+  @@id([knowledgeBaseId, userId])
+  // 支持查询用户加入的有效知识库成员关系。
+  @@index([userId, status], map: "knowledge_base_memberships_user_status_idx")
+  @@map("knowledge_base_memberships")
+}
+
+// Document 的逻辑生命周期。
+enum DocumentStatus {
+  ACTIVE
+  ARCHIVED
+
+  @@map("document_status")
+}
+
+// DocumentVersion 的处理状态。
+enum DocumentVersionProcessingStatus {
+  UPLOADED
+  PROCESSING
+  INDEXED
+  FAILED
+
+  @@map("document_version_processing_status")
+}
+
+// DocumentVersion 的业务发布状态。
+// 与文件是否完成解析、索引无关。
+enum DocumentVersionPublicationStatus {
+  DRAFT
+  PUBLISHED
+  SUPERSEDED
+  WITHDRAWN
+
+  @@map("document_version_publication_status")
+}
+
+// 索引任务类型。
+enum IndexingJobType {
+  INDEX
+  REINDEX
+
+  @@map("indexing_job_type")
+}
+
+// 索引任务的业务状态。
+enum IndexingJobStatus {
+  QUEUED
+  PROCESSING
+  RETRYING
+  COMPLETED
+  FAILED
+  CANCELLED
+
+  @@map("indexing_job_status")
+}
+
+// ==============================
+// Document
+// ==============================
+
+// 一份逻辑文档。
+// 文件内容的每次更新都通过 DocumentVersion 保存。
+model Document {
+  id String @id @default(uuid()) @db.Uuid
+
+  // 知识库所属租户。
+  // 冗余存储是为了建立租户边界的复合外键。
+  tenantId String @map("tenant_id") @db.Uuid
+
+  knowledgeBaseId String @map("knowledge_base_id") @db.Uuid
+
+  // 逻辑文档名称，与上传文件名分离。
+  name String @db.VarChar(160)
+
+  description String? @db.VarChar(500)
+
+  status DocumentStatus @default(ACTIVE)
+
+  // 归档与删除是两个不同的业务动作。
+  archivedAt DateTime? @map("archived_at") @db.Timestamptz(3)
+
+  // 软删除，不立即物理删除原始文件和历史数据。
+  deletedAt DateTime? @map("deleted_at") @db.Timestamptz(3)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  knowledgeBase KnowledgeBase @relation(fields: [knowledgeBaseId, tenantId], references: [id, tenantId], onDelete: Cascade)
+
+  versions DocumentVersion[]
+
+  // 支持按文档和状态查询。
+  @@index([tenantId, knowledgeBaseId, status], map: "documents_tenant_kb_status_idx")
+  @@map("documents")
+}
+
+// ==============================
+// DocumentVersion
+// ==============================
+
+// 一个版本对应一次具体的文件内容快照。
+// 原始文件与解析后的 Canonical Text 都属于版本。
+model DocumentVersion {
+  id String @id @default(uuid()) @db.Uuid
+
+  documentId String @map("document_id") @db.Uuid
+
+  // 系统内部递增版本号。
+  versionNumber Int @map("version_number")
+
+  // 可读的业务版本标识，例如 2026 年版。
+  versionLabel String? @map("version_label") @db.VarChar(80)
+
+  // ------------------------------
+  // Original File
+  // ------------------------------
+
+  originalFilename String @map("original_filename") @db.VarChar(255)
+
+  mimeType String @map("mime_type") @db.VarChar(127)
+
+  sizeBytes Int @map("size_bytes")
+
+  // 原始二进制文件 SHA-256。
+  fileSha256 String @map("file_sha256") @db.Char(64)
+
+  // 原始文件的存储定位标识。
+  // 不保存本机绝对路径或公开下载 URL。
+  storageKey String @unique @map("storage_key") @db.VarChar(512)
+
+  // ------------------------------
+  // Canonical Text
+  // ------------------------------
+
+  // 解析完成后保存规范化后的完整文本。
+  // 允许为空，因为刚上传的文件还没有完成解析。
+  canonicalText String? @map("canonical_text") @db.Text
+
+  // Canonical Text 的 SHA-256。
+  canonicalTextSha256 String? @map("canonical_text_sha256") @db.Char(64)
+
+  // Parser 名称、版本及其他解析信息。
+  parserMetadata Json? @map("parser_metadata")
+
+  // ------------------------------
+  // Processing & Publication
+  // ------------------------------
+
+  processingStatus DocumentVersionProcessingStatus @default(UPLOADED) @map("processing_status")
+
+  publicationStatus DocumentVersionPublicationStatus @default(DRAFT) @map("publication_status")
+
+  // 正式发布时间。
+  publishedAt DateTime? @map("published_at") @db.Timestamptz(3)
+
+  // 业务有效时间。
+  effectiveFrom DateTime? @map("effective_from") @db.Timestamptz(3)
+
+  effectiveTo DateTime? @map("effective_to") @db.Timestamptz(3)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  // 一个版本属于一个逻辑文档。
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  chunks Chunk[]
+
+  indexingJobs IndexingJob[]
+
+  // 一个文档内，系统版本号不能重复。
+  @@unique([documentId, versionNumber], map: "document_versions_document_version_number_key")
+  // 供 Chunk 和 IndexingJob 建立复合外键使用。
+  @@unique([id, documentId], map: "document_versions_id_document_id_key")
+  @@index([documentId, publicationStatus], map: "document_versions_document_publication_idx")
+  @@index([documentId, processingStatus], map: "document_versions_document_processing_idx")
+  @@map("document_versions")
+}
+
+// ==============================
+// Chunk
+// ==============================
+
+// 一个 Chunk 是某个 DocumentVersion 中的文本片段。
+model Chunk {
+  id String @id @default(uuid()) @db.Uuid
+
+  documentId String @map("document_id") @db.Uuid
+
+  documentVersionId String @map("document_version_id") @db.Uuid
+
+  // 同一个 DocumentVersion 内从 0 开始递增。
+  chunkIndex Int @map("chunk_index")
+
+  // Chunk 的实际文本。
+  content String @db.Text
+
+  // Chunk 文本的 SHA-256。
+  contentSha256 String @map("content_sha256") @db.Char(64)
+
+  // Token 数量。
+  tokenCount Int @map("token_count")
+
+  // Canonical Text 中的左闭右开区间。
+  // 索引单位为 UTF-16 code unit。
+  startIndex Int @map("start_index")
+
+  endIndex Int @map("end_index")
+
+  // 可选章节路径，例如 ["员工制度", "考勤管理"]。
+  // 无法可靠恢复时保存 null。
+  sectionPath Json? @map("section_path")
+
+  // 章节结构恢复置信度，业务层约束在 0 到 1。
+  structureConfidence Float? @map("structure_confidence")
+
+  // 可选原始页码。
+  pageNumber Int? @map("page_number")
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  // 必须属于同一个 DocumentVersion 和 Document。
+  documentVersion DocumentVersion @relation(fields: [documentVersionId, documentId], references: [id, documentId], onDelete: Cascade)
+
+  // 一个版本中的 Chunk 顺序唯一。
+  @@unique([documentVersionId, chunkIndex], map: "chunks_version_chunk_index_key")
+  // 支持按文档版本和顺序获取相邻 Chunk。
+  @@index([documentId, documentVersionId, chunkIndex], map: "chunks_document_version_order_idx")
+  // 支持按原文区间查找 Chunk。
+  @@index([documentVersionId, startIndex, endIndex], map: "chunks_version_text_range_idx")
+  @@map("chunks")
+}
+
+// ==============================
+// IndexingJob
+// ==============================
+
+// PostgreSQL 中的业务任务记录。
+// BullMQ 只负责调度和执行，不是业务状态的最终来源。
+model IndexingJob {
+  id String @id @default(uuid()) @db.Uuid
+
+  documentId String @map("document_id") @db.Uuid
+
+  documentVersionId String @map("document_version_id") @db.Uuid
+
+  type IndexingJobType @default(INDEX)
+
+  status IndexingJobStatus @default(QUEUED)
+
+  // Worker 实际执行次数。
+  attemptCount Int @default(0) @map("attempt_count")
+
+  maxAttempts Int @default(3) @map("max_attempts")
+
+  // API 请求幂等标识。
+  // 同一个业务请求重复提交时，避免创建多条相同任务记录。
+  idempotencyKey String? @unique @map("idempotency_key") @db.VarChar(160)
+
+  // BullMQ Job ID，仅用于追踪队列任务。
+  // 不作为业务状态的唯一来源。
+  bullmqJobId String? @unique @map("bullmq_job_id") @db.VarChar(200)
+
+  lastErrorCode String? @map("last_error_code") @db.VarChar(100)
+
+  lastErrorMessage String? @map("last_error_message") @db.Text
+
+  startedAt DateTime? @map("started_at") @db.Timestamptz(3)
+
+  lastAttemptAt DateTime? @map("last_attempt_at") @db.Timestamptz(3)
+
+  completedAt DateTime? @map("completed_at") @db.Timestamptz(3)
+
+  failedAt DateTime? @map("failed_at") @db.Timestamptz(3)
+
+  cancelledAt DateTime? @map("cancelled_at") @db.Timestamptz(3)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  // 通过复合外键确保任务的文档与版本确实匹配。
+  documentVersion DocumentVersion @relation(fields: [documentVersionId, documentId], references: [id, documentId], onDelete: Cascade)
+
+  @@index([documentId, createdAt], map: "indexing_jobs_document_created_idx")
+  @@index([status, createdAt], map: "indexing_jobs_status_created_idx")
+  @@index([documentVersionId, status], map: "indexing_jobs_version_status_idx")
+  @@map("indexing_jobs")
 }

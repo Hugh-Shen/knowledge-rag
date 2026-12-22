@@ -9,7 +9,99 @@
 * 🟢 You can import this file directly.
 */
 
+export const UserStatus = {
+  ACTIVE: 'ACTIVE',
+  DISABLED: 'DISABLED'
+} as const
+
+export type UserStatus = (typeof UserStatus)[keyof typeof UserStatus]
 
 
-// This file is empty because there are no enums in the schema.
-export {}
+export const TenantStatus = {
+  ACTIVE: 'ACTIVE',
+  SUSPENDED: 'SUSPENDED'
+} as const
+
+export type TenantStatus = (typeof TenantStatus)[keyof typeof TenantStatus]
+
+
+export const TenantRole = {
+  OWNER: 'OWNER',
+  ADMIN: 'ADMIN'
+} as const
+
+export type TenantRole = (typeof TenantRole)[keyof typeof TenantRole]
+
+
+export const MembershipStatus = {
+  ACTIVE: 'ACTIVE',
+  SUSPENDED: 'SUSPENDED',
+  REVOKED: 'REVOKED'
+} as const
+
+export type MembershipStatus = (typeof MembershipStatus)[keyof typeof MembershipStatus]
+
+
+export const KnowledgeBaseStatus = {
+  ACTIVE: 'ACTIVE',
+  ARCHIVED: 'ARCHIVED'
+} as const
+
+export type KnowledgeBaseStatus = (typeof KnowledgeBaseStatus)[keyof typeof KnowledgeBaseStatus]
+
+
+export const KnowledgeBaseRole = {
+  ADMIN: 'ADMIN',
+  EDITOR: 'EDITOR',
+  VIEWER: 'VIEWER'
+} as const
+
+export type KnowledgeBaseRole = (typeof KnowledgeBaseRole)[keyof typeof KnowledgeBaseRole]
+
+
+export const DocumentStatus = {
+  ACTIVE: 'ACTIVE',
+  ARCHIVED: 'ARCHIVED'
+} as const
+
+export type DocumentStatus = (typeof DocumentStatus)[keyof typeof DocumentStatus]
+
+
+export const DocumentVersionProcessingStatus = {
+  UPLOADED: 'UPLOADED',
+  PROCESSING: 'PROCESSING',
+  INDEXED: 'INDEXED',
+  FAILED: 'FAILED'
+} as const
+
+export type DocumentVersionProcessingStatus = (typeof DocumentVersionProcessingStatus)[keyof typeof DocumentVersionProcessingStatus]
+
+
+export const DocumentVersionPublicationStatus = {
+  DRAFT: 'DRAFT',
+  PUBLISHED: 'PUBLISHED',
+  SUPERSEDED: 'SUPERSEDED',
+  WITHDRAWN: 'WITHDRAWN'
+} as const
+
+export type DocumentVersionPublicationStatus = (typeof DocumentVersionPublicationStatus)[keyof typeof DocumentVersionPublicationStatus]
+
+
+export const IndexingJobType = {
+  INDEX: 'INDEX',
+  REINDEX: 'REINDEX'
+} as const
+
+export type IndexingJobType = (typeof IndexingJobType)[keyof typeof IndexingJobType]
+
+
+export const IndexingJobStatus = {
+  QUEUED: 'QUEUED',
+  PROCESSING: 'PROCESSING',
+  RETRYING: 'RETRYING',
+  COMPLETED: 'COMPLETED',
+  FAILED: 'FAILED',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type IndexingJobStatus = (typeof IndexingJobStatus)[keyof typeof IndexingJobStatus]

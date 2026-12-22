@@ -8,4 +8,13 @@
  *
  * 🟢 You can import this file directly.
  */
+export type * from './models/User.js'
+export type * from './models/Tenant.js'
+export type * from './models/TenantMembership.js'
+export type * from './models/KnowledgeBase.js'
+export type * from './models/KnowledgeBaseMembership.js'
+export type * from './models/Document.js'
+export type * from './models/DocumentVersion.js'
+export type * from './models/Chunk.js'
+export type * from './models/IndexingJob.js'
 export type * from './commonInputTypes.js'
