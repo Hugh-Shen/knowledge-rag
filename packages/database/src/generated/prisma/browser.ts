@@ -77,3 +77,13 @@ export type Message = Prisma.MessageModel
  * 
  */
 export type GenerationRun = Prisma.GenerationRunModel
+/**
+ * Model AuthSession
+ * 
+ */
+export type AuthSession = Prisma.AuthSessionModel
+/**
+ * Model RefreshToken
+ * 
+ */
+export type RefreshToken = Prisma.RefreshTokenModel

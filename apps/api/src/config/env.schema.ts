@@ -7,6 +7,31 @@ export const apiEnvSchema = commonEnvSchema
   .extend({
     PORT: z.coerce.number().int().min(1).max(65535).default(3000),
     OPENAI_API_KEY: z.string().min(1),
+
+    JWT_ACCESS_SECRET: z
+      .string()
+      .regex(/^[a-fA-F0-9]{64}$/),
+
+    JWT_ACCESS_TTL_SECONDS: z
+      .coerce.number()
+      .int()
+      .min(60)
+      .max(3600)
+      .default(900),
+
+    JWT_ISSUER: z.string().min(1).default('knowledge-rag-api'),
+
+    JWT_AUDIENCE: z.string().min(1).default('knowledge-rag-web'),
+
+    REFRESH_TOKEN_TTL_DAYS: z
+      .coerce
+      .number()
+      .int()
+      .min(1)
+      .max(90)
+      .default(30),
+
+    WEB_ORIGIN: z.string().url().default('http://localhost:5173'),
   });
 
 export type ApiEnv = z.infer<typeof apiEnvSchema>;

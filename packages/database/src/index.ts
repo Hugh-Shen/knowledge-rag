@@ -19,11 +19,11 @@ export {
 } from './prisma.service.js';
 
 export {
-  UserRepository,
-} from './repositories/index.js';
-
-export type {
   AuthUserRecord,
+  AuthRepository,
   UserProfileRecord,
+  UserRepository,
   CreateUserRecord,
+  CreateRegistrationRecord,
+  CreateSessionRecord,
 } from './repositories/index.js';
