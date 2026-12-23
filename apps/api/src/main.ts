@@ -6,6 +6,7 @@ import { Logger } from 'nestjs-pino';
 import { AppModule } from './app.module.js';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter.js';
 import { setupSwagger } from './config/swagger.config.js';
+import { API_GLOBAL_PREFIX } from './config/api-routing.constants.js';
 import cookieParser from 'cookie-parser';
 
 const getCorsOptions = (configService: ConfigService) => {
@@ -46,7 +47,7 @@ async function bootstrap() {
     app.get(AllExceptionsFilter),
   );
 
-  app.setGlobalPrefix('api/v1', {
+  app.setGlobalPrefix(API_GLOBAL_PREFIX, {
     exclude: [
       {
         path: 'health/live',
