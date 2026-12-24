@@ -10,9 +10,10 @@ export type {
 
 export {
   AuthRepository,
-} from './auth.repository.js';
-
-export type {
   CreateRegistrationRecord,
   CreateSessionRecord,
 } from './auth.repository.js';
+
+export {
+  AuthorizationRepository,
+} from './authorization.repository.js';

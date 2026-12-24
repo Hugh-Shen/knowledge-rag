@@ -7,7 +7,7 @@ import { AppService } from './app.service.js';
 import { AppConfigModule } from './config/config.module.js';
 import { IndexingQueueModule } from './queue/indexing-queue.module.js';
 import { HealthModule } from './health/health.module.js';
-import { AuthModule } from './auth/auth.module.js';
+import { AuthorizationModule } from './common/authorization/authorization.module.js';
 import { AllExceptionsFilter } from './common/filters/all-exceptions.filter.js';
 
 @Module({
@@ -25,7 +25,7 @@ import { AllExceptionsFilter } from './common/filters/all-exceptions.filter.js';
     }),
     IndexingQueueModule,
     HealthModule,
-    AuthModule,
+    AuthorizationModule,
   ],
 
   controllers: [

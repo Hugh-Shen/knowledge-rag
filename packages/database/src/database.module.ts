@@ -11,6 +11,7 @@ import type { DatabaseClientOptions } from './client.js';
 import { DATABASE_CLIENT_OPTIONS } from './tokens.js';
 import { PrismaService } from './prisma.service.js';
 import { UserRepository } from './repositories/user.repository.js';
+import { AuthorizationRepository } from './repositories/authorization.repository.js';
 
 /**
  * DatabaseModule 的异步注册配置。
@@ -54,11 +55,13 @@ export class DatabaseModule {
         optionsProvider,
         PrismaService,
         UserRepository,
+        AuthorizationRepository,
       ],
 
       exports: [
         PrismaService,
         UserRepository,
+        AuthorizationRepository,
       ],
     };
   }

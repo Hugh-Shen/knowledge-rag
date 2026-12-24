@@ -26,4 +26,5 @@ export {
   CreateUserRecord,
   CreateRegistrationRecord,
   CreateSessionRecord,
+  AuthorizationRepository,
 } from './repositories/index.js';
