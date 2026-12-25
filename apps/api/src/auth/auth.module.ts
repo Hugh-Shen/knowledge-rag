@@ -70,6 +70,14 @@ import { JwtAccessGuard } from '../common/guards/jwt-access.guard.js';
 
   exports: [
     JwtAccessGuard,
+
+    // JwtAccessGuard 依赖 JwtService 和 AuthService。
+    // @UseGuards() 会在「使用守卫的模块」里实例化守卫，
+    // 因此这两个依赖必须能通过 AuthModule 的 exports 被解析到：
+    // 重新导出 JwtModule 让 JwtService 对下游可见，
+    // 同时导出 AuthService。
+    JwtModule,
+    AuthService,
   ],
 })
 export class AuthModule {}

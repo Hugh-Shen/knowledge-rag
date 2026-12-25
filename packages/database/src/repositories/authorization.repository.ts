@@ -84,4 +84,38 @@ export class AuthorizationRepository {
       },
     });
   }
+
+  /**
+   * 查询当前用户拥有的有效会话。
+   *
+   * 必须同时匹配：
+   * - Conversation ID
+   * - Tenant ID
+   * - User ID
+   *
+   * 已软删除的会话不可访问。
+   */
+  findConversationAccess(
+    conversationId: string,
+    tenantId: string,
+    userId: string,
+  ) {
+    return this.prisma.conversation.findFirst({
+      where: {
+        id: conversationId,
+        tenantId,
+        userId,
+        deletedAt: null,
+      },
+    
+      select: {
+        id: true,
+        tenantId: true,
+        userId: true,
+        knowledgeBaseId: true,
+        archivedAt: true,
+        lastMessageSequence: true,
+      },
+    });
+  }
 }

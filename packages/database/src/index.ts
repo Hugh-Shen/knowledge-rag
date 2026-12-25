@@ -27,4 +27,5 @@ export {
   CreateRegistrationRecord,
   CreateSessionRecord,
   AuthorizationRepository,
+  ConversationRepository,
 } from './repositories/index.js';

@@ -7,6 +7,7 @@ import {
 
 import type {
   AuthorizationRequest,
+  ConversationContext,
   KnowledgeBaseContext,
   KnowledgeBaseRole,
   TenantContext,
@@ -71,5 +72,21 @@ export const CurrentKnowledgeBase = createParamDecorator(
       .getRequest<AuthorizationRequest>();
 
     return request.knowledgeBaseContext;
+  },
+);
+
+/**
+ * 从已验证的 Request 中获取会话上下文。
+ */
+export const CurrentConversation = createParamDecorator(
+  (
+    _data: unknown,
+    context: ExecutionContext,
+  ): ConversationContext | undefined => {
+    const request = context
+      .switchToHttp()
+      .getRequest<AuthorizationRequest>();
+
+    return request.conversationContext;
   },
 );

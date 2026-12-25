@@ -17,3 +17,7 @@ export {
 export {
   AuthorizationRepository,
 } from './authorization.repository.js';
+
+export {
+  ConversationRepository,
+} from './conversation.repository.js';

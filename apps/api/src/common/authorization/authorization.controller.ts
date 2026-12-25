@@ -6,20 +6,22 @@ import {
 } from '@nestjs/common';
 
 import { JwtAccessGuard } from '../guards/jwt-access.guard.js';
-
 import { TenantMembershipGuard } from '../guards/tenant-membership.guard.js';
-
 import { KnowledgeBaseAccessGuard } from '../guards/knowledge-base-access.guard.js';
+import { ConversationAccessGuard } from '../guards/conversation-access.guard.js';
 
 import {
   CurrentTenant,
   CurrentKnowledgeBase,
+  CurrentConversation,
 } from './authorization.decorators.js';
 
 import type {
   TenantContext,
   KnowledgeBaseContext,
+  ConversationContext,
 } from './authorization.types.js';
+
 
 @Controller('tenants/:tenantId')
 export class AuthorizationController {
@@ -65,6 +67,30 @@ export class AuthorizationController {
   ) {
     return {
       knowledgeBase,
+    };
+  }
+
+  /**
+   * 查询当前用户拥有的会话访问上下文。
+   *
+   * 需要：
+   * 1. 有效 Access Token。
+   * 2. 有效 TenantMembership。
+   * 3. Conversation 属于当前用户和当前租户。
+   * 4. Conversation 没有被软删除。
+   */
+  @Get('conversations/:conversationId/access')
+  @UseGuards(
+    JwtAccessGuard,
+    TenantMembershipGuard,
+    ConversationAccessGuard,
+  )
+  getConversationAccess(
+    @CurrentConversation()
+    conversation: ConversationContext,
+  ) {
+    return {
+      conversation,
     };
   }
 }

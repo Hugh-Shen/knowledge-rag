@@ -44,4 +44,17 @@ export type AuthorizationRequest = Request & {
   user?: AuthenticatedUser;
   tenantContext?: TenantContext;
   knowledgeBaseContext?: KnowledgeBaseContext;
+  conversationContext?: ConversationContext;
 };
+
+/**
+ * 已通过数据库验证的会话上下文。
+ */
+export interface ConversationContext {
+  conversationId: string;
+  tenantId: string;
+  userId: string;
+  knowledgeBaseId: string;
+  archivedAt: Date | null;
+  lastMessageSequence: number;
+}

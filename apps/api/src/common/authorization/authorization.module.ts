@@ -9,6 +9,7 @@ import { KnowledgeBaseAccessGuard } from '../guards/knowledge-base-access.guard.
 import { KnowledgeBaseRolesGuard } from '../guards/knowledge-base-roles.guard.js';
 
 import { AuthorizationController } from './authorization.controller.js';
+import { ConversationAccessGuard } from '../guards/conversation-access.guard.js';
 
 @Module({
   imports: [
@@ -25,6 +26,7 @@ import { AuthorizationController } from './authorization.controller.js';
     TenantRolesGuard,
     KnowledgeBaseAccessGuard,
     KnowledgeBaseRolesGuard,
+    ConversationAccessGuard,
   ],
 
   exports: [
@@ -32,6 +34,7 @@ import { AuthorizationController } from './authorization.controller.js';
     TenantRolesGuard,
     KnowledgeBaseAccessGuard,
     KnowledgeBaseRolesGuard,
+    ConversationAccessGuard,
   ],
 })
 export class AuthorizationModule {}
