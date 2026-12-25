@@ -21,3 +21,16 @@ export {
 export {
   ConversationRepository,
 } from './conversation.repository.js';
+
+export {
+  DocumentRepository,
+} from './document.repository.js';
+
+export type {
+  DocumentListItem,
+  DocumentStatusValue,
+  DocumentProcessingStatus,
+  DocumentPublicationStatus,
+  IndexingJobTypeValue,
+  IndexingJobStatusValue,
+} from './document.repository.js';

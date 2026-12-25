@@ -29,6 +29,7 @@
     "@knowledge-rag/contracts": "workspace:*",
     "@knowledge-rag/database": "workspace:*",
     "@knowledge-rag/rag-core": "workspace:*",
+    "@knowledge-rag/storage": "workspace:*",
     "@nestjs/bullmq": "12.0.2",
     "@nestjs/common": "^12.0.1",
     "@nestjs/config": "^12.1.1",

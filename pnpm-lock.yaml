@@ -47,6 +47,9 @@ importers:
       '@knowledge-rag/rag-core':
         specifier: workspace:*
         version: link:../../packages/rag-core
+      '@knowledge-rag/storage':
+        specifier: workspace:*
+        version: link:../../packages/storage
       '@nestjs/bullmq':
         specifier: 12.0.2
         version: 12.0.2(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.6.3)(bullmq@6.7.14(ioredis@6.2.0)(pg@8.23.1))

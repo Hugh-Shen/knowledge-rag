@@ -14,6 +14,13 @@ export const commonEnvSchema = z.object({
   LOG_LEVEL: z
     .enum(['error', 'warn', 'info', 'debug'])
     .default('info'),
-});
 
-export const STORAGE_ROOT = z.string().min(1).default('./storage');
+  /**
+   * API 和 Worker 共用的文件存储根目录。
+   *
+   * 本地开发时，两个应用都从各自 apps/* 工作目录解析
+   * ../../.data/storage，因此最终指向 Monorepo 根目录下的
+   * .data/storage。
+   */
+  STORAGE_ROOT: z.string().trim().min(1).default('../../.data/storage'),
+});

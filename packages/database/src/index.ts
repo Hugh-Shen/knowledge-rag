@@ -28,4 +28,14 @@ export {
   CreateSessionRecord,
   AuthorizationRepository,
   ConversationRepository,
+  DocumentRepository,
+} from './repositories/index.js';
+
+export type {
+  DocumentListItem,
+  DocumentStatusValue,
+  DocumentProcessingStatus,
+  DocumentPublicationStatus,
+  IndexingJobTypeValue,
+  IndexingJobStatusValue,
 } from './repositories/index.js';
