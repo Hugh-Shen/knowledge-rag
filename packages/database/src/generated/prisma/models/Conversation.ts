@@ -38,7 +38,6 @@ export type ConversationMinAggregateOutputType = {
   id: string | null
   tenantId: string | null
   userId: string | null
-  knowledgeBaseId: string | null
   title: string | null
   lastMessageAt: Date | null
   lastMessageSequence: number | null
@@ -52,7 +51,6 @@ export type ConversationMaxAggregateOutputType = {
   id: string | null
   tenantId: string | null
   userId: string | null
-  knowledgeBaseId: string | null
   title: string | null
   lastMessageAt: Date | null
   lastMessageSequence: number | null
@@ -66,7 +64,6 @@ export type ConversationCountAggregateOutputType = {
   id: number
   tenantId: number
   userId: number
-  knowledgeBaseId: number
   title: number
   lastMessageAt: number
   lastMessageSequence: number
@@ -90,7 +87,6 @@ export type ConversationMinAggregateInputType = {
   id?: true
   tenantId?: true
   userId?: true
-  knowledgeBaseId?: true
   title?: true
   lastMessageAt?: true
   lastMessageSequence?: true
@@ -104,7 +100,6 @@ export type ConversationMaxAggregateInputType = {
   id?: true
   tenantId?: true
   userId?: true
-  knowledgeBaseId?: true
   title?: true
   lastMessageAt?: true
   lastMessageSequence?: true
@@ -118,7 +113,6 @@ export type ConversationCountAggregateInputType = {
   id?: true
   tenantId?: true
   userId?: true
-  knowledgeBaseId?: true
   title?: true
   lastMessageAt?: true
   lastMessageSequence?: true
@@ -219,7 +213,6 @@ export type ConversationGroupByOutputType = {
   id: string
   tenantId: string
   userId: string
-  knowledgeBaseId: string
   title: string
   lastMessageAt: Date | null
   lastMessageSequence: number
@@ -256,7 +249,6 @@ export type ConversationWhereInput = {
   id?: Prisma.UuidFilter<"Conversation"> | string
   tenantId?: Prisma.UuidFilter<"Conversation"> | string
   userId?: Prisma.UuidFilter<"Conversation"> | string
-  knowledgeBaseId?: Prisma.UuidFilter<"Conversation"> | string
   title?: Prisma.StringFilter<"Conversation"> | string
   lastMessageAt?: Prisma.DateTimeNullableFilter<"Conversation"> | Date | string | null
   lastMessageSequence?: Prisma.IntFilter<"Conversation"> | number
@@ -265,7 +257,6 @@ export type ConversationWhereInput = {
   createdAt?: Prisma.DateTimeFilter<"Conversation"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Conversation"> | Date | string
   tenantMembership?: Prisma.XOR<Prisma.TenantMembershipScalarRelationFilter, Prisma.TenantMembershipWhereInput>
-  knowledgeBase?: Prisma.XOR<Prisma.KnowledgeBaseScalarRelationFilter, Prisma.KnowledgeBaseWhereInput>
   messages?: Prisma.MessageListRelationFilter
   generationRuns?: Prisma.GenerationRunListRelationFilter
 }
@@ -274,7 +265,6 @@ export type ConversationOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   tenantId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
-  knowledgeBaseId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   lastMessageAt?: Prisma.SortOrderInput | Prisma.SortOrder
   lastMessageSequence?: Prisma.SortOrder
@@ -283,7 +273,6 @@ export type ConversationOrderByWithRelationInput = {
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   tenantMembership?: Prisma.TenantMembershipOrderByWithRelationInput
-  knowledgeBase?: Prisma.KnowledgeBaseOrderByWithRelationInput
   messages?: Prisma.MessageOrderByRelationAggregateInput
   generationRuns?: Prisma.GenerationRunOrderByRelationAggregateInput
 }
@@ -295,7 +284,6 @@ export type ConversationWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.ConversationWhereInput | Prisma.ConversationWhereInput[]
   tenantId?: Prisma.UuidFilter<"Conversation"> | string
   userId?: Prisma.UuidFilter<"Conversation"> | string
-  knowledgeBaseId?: Prisma.UuidFilter<"Conversation"> | string
   title?: Prisma.StringFilter<"Conversation"> | string
   lastMessageAt?: Prisma.DateTimeNullableFilter<"Conversation"> | Date | string | null
   lastMessageSequence?: Prisma.IntFilter<"Conversation"> | number
@@ -304,7 +292,6 @@ export type ConversationWhereUniqueInput = Prisma.AtLeast<{
   createdAt?: Prisma.DateTimeFilter<"Conversation"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Conversation"> | Date | string
   tenantMembership?: Prisma.XOR<Prisma.TenantMembershipScalarRelationFilter, Prisma.TenantMembershipWhereInput>
-  knowledgeBase?: Prisma.XOR<Prisma.KnowledgeBaseScalarRelationFilter, Prisma.KnowledgeBaseWhereInput>
   messages?: Prisma.MessageListRelationFilter
   generationRuns?: Prisma.GenerationRunListRelationFilter
 }, "id">
@@ -313,7 +300,6 @@ export type ConversationOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   tenantId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
-  knowledgeBaseId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   lastMessageAt?: Prisma.SortOrderInput | Prisma.SortOrder
   lastMessageSequence?: Prisma.SortOrder
@@ -335,7 +321,6 @@ export type ConversationScalarWhereWithAggregatesInput = {
   id?: Prisma.UuidWithAggregatesFilter<"Conversation"> | string
   tenantId?: Prisma.UuidWithAggregatesFilter<"Conversation"> | string
   userId?: Prisma.UuidWithAggregatesFilter<"Conversation"> | string
-  knowledgeBaseId?: Prisma.UuidWithAggregatesFilter<"Conversation"> | string
   title?: Prisma.StringWithAggregatesFilter<"Conversation"> | string
   lastMessageAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Conversation"> | Date | string | null
   lastMessageSequence?: Prisma.IntWithAggregatesFilter<"Conversation"> | number
@@ -355,7 +340,6 @@ export type ConversationCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   tenantMembership: Prisma.TenantMembershipCreateNestedOneWithoutConversationsInput
-  knowledgeBase: Prisma.KnowledgeBaseCreateNestedOneWithoutConversationsInput
   messages?: Prisma.MessageCreateNestedManyWithoutConversationInput
   generationRuns?: Prisma.GenerationRunCreateNestedManyWithoutConversationInput
 }
@@ -364,7 +348,6 @@ export type ConversationUncheckedCreateInput = {
   id?: string
   tenantId: string
   userId: string
-  knowledgeBaseId: string
   title?: string
   lastMessageAt?: Date | string | null
   lastMessageSequence?: number
@@ -386,7 +369,6 @@ export type ConversationUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tenantMembership?: Prisma.TenantMembershipUpdateOneRequiredWithoutConversationsNestedInput
-  knowledgeBase?: Prisma.KnowledgeBaseUpdateOneRequiredWithoutConversationsNestedInput
   messages?: Prisma.MessageUpdateManyWithoutConversationNestedInput
   generationRuns?: Prisma.GenerationRunUpdateManyWithoutConversationNestedInput
 }
@@ -395,7 +377,6 @@ export type ConversationUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   tenantId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
-  knowledgeBaseId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   lastMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastMessageSequence?: Prisma.IntFieldUpdateOperationsInput | number
@@ -411,7 +392,6 @@ export type ConversationCreateManyInput = {
   id?: string
   tenantId: string
   userId: string
-  knowledgeBaseId: string
   title?: string
   lastMessageAt?: Date | string | null
   lastMessageSequence?: number
@@ -436,7 +416,6 @@ export type ConversationUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   tenantId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
-  knowledgeBaseId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   lastMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastMessageSequence?: Prisma.IntFieldUpdateOperationsInput | number
@@ -460,7 +439,6 @@ export type ConversationCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   tenantId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
-  knowledgeBaseId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   lastMessageAt?: Prisma.SortOrder
   lastMessageSequence?: Prisma.SortOrder
@@ -478,7 +456,6 @@ export type ConversationMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   tenantId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
-  knowledgeBaseId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   lastMessageAt?: Prisma.SortOrder
   lastMessageSequence?: Prisma.SortOrder
@@ -492,7 +469,6 @@ export type ConversationMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   tenantId?: Prisma.SortOrder
   userId?: Prisma.SortOrder
-  knowledgeBaseId?: Prisma.SortOrder
   title?: Prisma.SortOrder
   lastMessageAt?: Prisma.SortOrder
   lastMessageSequence?: Prisma.SortOrder
@@ -553,48 +529,6 @@ export type ConversationUncheckedUpdateManyWithoutTenantMembershipNestedInput = 
   deleteMany?: Prisma.ConversationScalarWhereInput | Prisma.ConversationScalarWhereInput[]
 }
 
-export type ConversationCreateNestedManyWithoutKnowledgeBaseInput = {
-  create?: Prisma.XOR<Prisma.ConversationCreateWithoutKnowledgeBaseInput, Prisma.ConversationUncheckedCreateWithoutKnowledgeBaseInput> | Prisma.ConversationCreateWithoutKnowledgeBaseInput[] | Prisma.ConversationUncheckedCreateWithoutKnowledgeBaseInput[]
-  connectOrCreate?: Prisma.ConversationCreateOrConnectWithoutKnowledgeBaseInput | Prisma.ConversationCreateOrConnectWithoutKnowledgeBaseInput[]
-  createMany?: Prisma.ConversationCreateManyKnowledgeBaseInputEnvelope
-  connect?: Prisma.ConversationWhereUniqueInput | Prisma.ConversationWhereUniqueInput[]
-}
-
-export type ConversationUncheckedCreateNestedManyWithoutKnowledgeBaseInput = {
-  create?: Prisma.XOR<Prisma.ConversationCreateWithoutKnowledgeBaseInput, Prisma.ConversationUncheckedCreateWithoutKnowledgeBaseInput> | Prisma.ConversationCreateWithoutKnowledgeBaseInput[] | Prisma.ConversationUncheckedCreateWithoutKnowledgeBaseInput[]
-  connectOrCreate?: Prisma.ConversationCreateOrConnectWithoutKnowledgeBaseInput | Prisma.ConversationCreateOrConnectWithoutKnowledgeBaseInput[]
-  createMany?: Prisma.ConversationCreateManyKnowledgeBaseInputEnvelope
-  connect?: Prisma.ConversationWhereUniqueInput | Prisma.ConversationWhereUniqueInput[]
-}
-
-export type ConversationUpdateManyWithoutKnowledgeBaseNestedInput = {
-  create?: Prisma.XOR<Prisma.ConversationCreateWithoutKnowledgeBaseInput, Prisma.ConversationUncheckedCreateWithoutKnowledgeBaseInput> | Prisma.ConversationCreateWithoutKnowledgeBaseInput[] | Prisma.ConversationUncheckedCreateWithoutKnowledgeBaseInput[]
-  connectOrCreate?: Prisma.ConversationCreateOrConnectWithoutKnowledgeBaseInput | Prisma.ConversationCreateOrConnectWithoutKnowledgeBaseInput[]
-  upsert?: Prisma.ConversationUpsertWithWhereUniqueWithoutKnowledgeBaseInput | Prisma.ConversationUpsertWithWhereUniqueWithoutKnowledgeBaseInput[]
-  createMany?: Prisma.ConversationCreateManyKnowledgeBaseInputEnvelope
-  set?: Prisma.ConversationWhereUniqueInput | Prisma.ConversationWhereUniqueInput[]
-  disconnect?: Prisma.ConversationWhereUniqueInput | Prisma.ConversationWhereUniqueInput[]
-  delete?: Prisma.ConversationWhereUniqueInput | Prisma.ConversationWhereUniqueInput[]
-  connect?: Prisma.ConversationWhereUniqueInput | Prisma.ConversationWhereUniqueInput[]
-  update?: Prisma.ConversationUpdateWithWhereUniqueWithoutKnowledgeBaseInput | Prisma.ConversationUpdateWithWhereUniqueWithoutKnowledgeBaseInput[]
-  updateMany?: Prisma.ConversationUpdateManyWithWhereWithoutKnowledgeBaseInput | Prisma.ConversationUpdateManyWithWhereWithoutKnowledgeBaseInput[]
-  deleteMany?: Prisma.ConversationScalarWhereInput | Prisma.ConversationScalarWhereInput[]
-}
-
-export type ConversationUncheckedUpdateManyWithoutKnowledgeBaseNestedInput = {
-  create?: Prisma.XOR<Prisma.ConversationCreateWithoutKnowledgeBaseInput, Prisma.ConversationUncheckedCreateWithoutKnowledgeBaseInput> | Prisma.ConversationCreateWithoutKnowledgeBaseInput[] | Prisma.ConversationUncheckedCreateWithoutKnowledgeBaseInput[]
-  connectOrCreate?: Prisma.ConversationCreateOrConnectWithoutKnowledgeBaseInput | Prisma.ConversationCreateOrConnectWithoutKnowledgeBaseInput[]
-  upsert?: Prisma.ConversationUpsertWithWhereUniqueWithoutKnowledgeBaseInput | Prisma.ConversationUpsertWithWhereUniqueWithoutKnowledgeBaseInput[]
-  createMany?: Prisma.ConversationCreateManyKnowledgeBaseInputEnvelope
-  set?: Prisma.ConversationWhereUniqueInput | Prisma.ConversationWhereUniqueInput[]
-  disconnect?: Prisma.ConversationWhereUniqueInput | Prisma.ConversationWhereUniqueInput[]
-  delete?: Prisma.ConversationWhereUniqueInput | Prisma.ConversationWhereUniqueInput[]
-  connect?: Prisma.ConversationWhereUniqueInput | Prisma.ConversationWhereUniqueInput[]
-  update?: Prisma.ConversationUpdateWithWhereUniqueWithoutKnowledgeBaseInput | Prisma.ConversationUpdateWithWhereUniqueWithoutKnowledgeBaseInput[]
-  updateMany?: Prisma.ConversationUpdateManyWithWhereWithoutKnowledgeBaseInput | Prisma.ConversationUpdateManyWithWhereWithoutKnowledgeBaseInput[]
-  deleteMany?: Prisma.ConversationScalarWhereInput | Prisma.ConversationScalarWhereInput[]
-}
-
 export type ConversationCreateNestedOneWithoutMessagesInput = {
   create?: Prisma.XOR<Prisma.ConversationCreateWithoutMessagesInput, Prisma.ConversationUncheckedCreateWithoutMessagesInput>
   connectOrCreate?: Prisma.ConversationCreateOrConnectWithoutMessagesInput
@@ -632,14 +566,12 @@ export type ConversationCreateWithoutTenantMembershipInput = {
   deletedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
-  knowledgeBase: Prisma.KnowledgeBaseCreateNestedOneWithoutConversationsInput
   messages?: Prisma.MessageCreateNestedManyWithoutConversationInput
   generationRuns?: Prisma.GenerationRunCreateNestedManyWithoutConversationInput
 }
 
 export type ConversationUncheckedCreateWithoutTenantMembershipInput = {
   id?: string
-  knowledgeBaseId: string
   title?: string
   lastMessageAt?: Date | string | null
   lastMessageSequence?: number
@@ -684,7 +616,6 @@ export type ConversationScalarWhereInput = {
   id?: Prisma.UuidFilter<"Conversation"> | string
   tenantId?: Prisma.UuidFilter<"Conversation"> | string
   userId?: Prisma.UuidFilter<"Conversation"> | string
-  knowledgeBaseId?: Prisma.UuidFilter<"Conversation"> | string
   title?: Prisma.StringFilter<"Conversation"> | string
   lastMessageAt?: Prisma.DateTimeNullableFilter<"Conversation"> | Date | string | null
   lastMessageSequence?: Prisma.IntFilter<"Conversation"> | number
@@ -692,60 +623,6 @@ export type ConversationScalarWhereInput = {
   deletedAt?: Prisma.DateTimeNullableFilter<"Conversation"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Conversation"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Conversation"> | Date | string
-}
-
-export type ConversationCreateWithoutKnowledgeBaseInput = {
-  id?: string
-  title?: string
-  lastMessageAt?: Date | string | null
-  lastMessageSequence?: number
-  archivedAt?: Date | string | null
-  deletedAt?: Date | string | null
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  tenantMembership: Prisma.TenantMembershipCreateNestedOneWithoutConversationsInput
-  messages?: Prisma.MessageCreateNestedManyWithoutConversationInput
-  generationRuns?: Prisma.GenerationRunCreateNestedManyWithoutConversationInput
-}
-
-export type ConversationUncheckedCreateWithoutKnowledgeBaseInput = {
-  id?: string
-  userId: string
-  title?: string
-  lastMessageAt?: Date | string | null
-  lastMessageSequence?: number
-  archivedAt?: Date | string | null
-  deletedAt?: Date | string | null
-  createdAt?: Date | string
-  updatedAt?: Date | string
-  messages?: Prisma.MessageUncheckedCreateNestedManyWithoutConversationInput
-  generationRuns?: Prisma.GenerationRunUncheckedCreateNestedManyWithoutConversationInput
-}
-
-export type ConversationCreateOrConnectWithoutKnowledgeBaseInput = {
-  where: Prisma.ConversationWhereUniqueInput
-  create: Prisma.XOR<Prisma.ConversationCreateWithoutKnowledgeBaseInput, Prisma.ConversationUncheckedCreateWithoutKnowledgeBaseInput>
-}
-
-export type ConversationCreateManyKnowledgeBaseInputEnvelope = {
-  data: Prisma.ConversationCreateManyKnowledgeBaseInput | Prisma.ConversationCreateManyKnowledgeBaseInput[]
-  skipDuplicates?: boolean
-}
-
-export type ConversationUpsertWithWhereUniqueWithoutKnowledgeBaseInput = {
-  where: Prisma.ConversationWhereUniqueInput
-  update: Prisma.XOR<Prisma.ConversationUpdateWithoutKnowledgeBaseInput, Prisma.ConversationUncheckedUpdateWithoutKnowledgeBaseInput>
-  create: Prisma.XOR<Prisma.ConversationCreateWithoutKnowledgeBaseInput, Prisma.ConversationUncheckedCreateWithoutKnowledgeBaseInput>
-}
-
-export type ConversationUpdateWithWhereUniqueWithoutKnowledgeBaseInput = {
-  where: Prisma.ConversationWhereUniqueInput
-  data: Prisma.XOR<Prisma.ConversationUpdateWithoutKnowledgeBaseInput, Prisma.ConversationUncheckedUpdateWithoutKnowledgeBaseInput>
-}
-
-export type ConversationUpdateManyWithWhereWithoutKnowledgeBaseInput = {
-  where: Prisma.ConversationScalarWhereInput
-  data: Prisma.XOR<Prisma.ConversationUpdateManyMutationInput, Prisma.ConversationUncheckedUpdateManyWithoutKnowledgeBaseInput>
 }
 
 export type ConversationCreateWithoutMessagesInput = {
@@ -758,7 +635,6 @@ export type ConversationCreateWithoutMessagesInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   tenantMembership: Prisma.TenantMembershipCreateNestedOneWithoutConversationsInput
-  knowledgeBase: Prisma.KnowledgeBaseCreateNestedOneWithoutConversationsInput
   generationRuns?: Prisma.GenerationRunCreateNestedManyWithoutConversationInput
 }
 
@@ -766,7 +642,6 @@ export type ConversationUncheckedCreateWithoutMessagesInput = {
   id?: string
   tenantId: string
   userId: string
-  knowledgeBaseId: string
   title?: string
   lastMessageAt?: Date | string | null
   lastMessageSequence?: number
@@ -803,7 +678,6 @@ export type ConversationUpdateWithoutMessagesInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tenantMembership?: Prisma.TenantMembershipUpdateOneRequiredWithoutConversationsNestedInput
-  knowledgeBase?: Prisma.KnowledgeBaseUpdateOneRequiredWithoutConversationsNestedInput
   generationRuns?: Prisma.GenerationRunUpdateManyWithoutConversationNestedInput
 }
 
@@ -811,7 +685,6 @@ export type ConversationUncheckedUpdateWithoutMessagesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   tenantId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
-  knowledgeBaseId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   lastMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastMessageSequence?: Prisma.IntFieldUpdateOperationsInput | number
@@ -832,7 +705,6 @@ export type ConversationCreateWithoutGenerationRunsInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   tenantMembership: Prisma.TenantMembershipCreateNestedOneWithoutConversationsInput
-  knowledgeBase: Prisma.KnowledgeBaseCreateNestedOneWithoutConversationsInput
   messages?: Prisma.MessageCreateNestedManyWithoutConversationInput
 }
 
@@ -840,7 +712,6 @@ export type ConversationUncheckedCreateWithoutGenerationRunsInput = {
   id?: string
   tenantId: string
   userId: string
-  knowledgeBaseId: string
   title?: string
   lastMessageAt?: Date | string | null
   lastMessageSequence?: number
@@ -877,7 +748,6 @@ export type ConversationUpdateWithoutGenerationRunsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tenantMembership?: Prisma.TenantMembershipUpdateOneRequiredWithoutConversationsNestedInput
-  knowledgeBase?: Prisma.KnowledgeBaseUpdateOneRequiredWithoutConversationsNestedInput
   messages?: Prisma.MessageUpdateManyWithoutConversationNestedInput
 }
 
@@ -885,7 +755,6 @@ export type ConversationUncheckedUpdateWithoutGenerationRunsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   tenantId?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
-  knowledgeBaseId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   lastMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastMessageSequence?: Prisma.IntFieldUpdateOperationsInput | number
@@ -898,7 +767,6 @@ export type ConversationUncheckedUpdateWithoutGenerationRunsInput = {
 
 export type ConversationCreateManyTenantMembershipInput = {
   id?: string
-  knowledgeBaseId: string
   title?: string
   lastMessageAt?: Date | string | null
   lastMessageSequence?: number
@@ -917,14 +785,12 @@ export type ConversationUpdateWithoutTenantMembershipInput = {
   deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  knowledgeBase?: Prisma.KnowledgeBaseUpdateOneRequiredWithoutConversationsNestedInput
   messages?: Prisma.MessageUpdateManyWithoutConversationNestedInput
   generationRuns?: Prisma.GenerationRunUpdateManyWithoutConversationNestedInput
 }
 
 export type ConversationUncheckedUpdateWithoutTenantMembershipInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  knowledgeBaseId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   lastMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastMessageSequence?: Prisma.IntFieldUpdateOperationsInput | number
@@ -938,59 +804,6 @@ export type ConversationUncheckedUpdateWithoutTenantMembershipInput = {
 
 export type ConversationUncheckedUpdateManyWithoutTenantMembershipInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  knowledgeBaseId?: Prisma.StringFieldUpdateOperationsInput | string
-  title?: Prisma.StringFieldUpdateOperationsInput | string
-  lastMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  lastMessageSequence?: Prisma.IntFieldUpdateOperationsInput | number
-  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-}
-
-export type ConversationCreateManyKnowledgeBaseInput = {
-  id?: string
-  userId: string
-  title?: string
-  lastMessageAt?: Date | string | null
-  lastMessageSequence?: number
-  archivedAt?: Date | string | null
-  deletedAt?: Date | string | null
-  createdAt?: Date | string
-  updatedAt?: Date | string
-}
-
-export type ConversationUpdateWithoutKnowledgeBaseInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  title?: Prisma.StringFieldUpdateOperationsInput | string
-  lastMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  lastMessageSequence?: Prisma.IntFieldUpdateOperationsInput | number
-  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  tenantMembership?: Prisma.TenantMembershipUpdateOneRequiredWithoutConversationsNestedInput
-  messages?: Prisma.MessageUpdateManyWithoutConversationNestedInput
-  generationRuns?: Prisma.GenerationRunUpdateManyWithoutConversationNestedInput
-}
-
-export type ConversationUncheckedUpdateWithoutKnowledgeBaseInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  userId?: Prisma.StringFieldUpdateOperationsInput | string
-  title?: Prisma.StringFieldUpdateOperationsInput | string
-  lastMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  lastMessageSequence?: Prisma.IntFieldUpdateOperationsInput | number
-  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  deletedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
-  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  messages?: Prisma.MessageUncheckedUpdateManyWithoutConversationNestedInput
-  generationRuns?: Prisma.GenerationRunUncheckedUpdateManyWithoutConversationNestedInput
-}
-
-export type ConversationUncheckedUpdateManyWithoutKnowledgeBaseInput = {
-  id?: Prisma.StringFieldUpdateOperationsInput | string
-  userId?: Prisma.StringFieldUpdateOperationsInput | string
   title?: Prisma.StringFieldUpdateOperationsInput | string
   lastMessageAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastMessageSequence?: Prisma.IntFieldUpdateOperationsInput | number
@@ -1044,7 +857,6 @@ export type ConversationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   id?: boolean
   tenantId?: boolean
   userId?: boolean
-  knowledgeBaseId?: boolean
   title?: boolean
   lastMessageAt?: boolean
   lastMessageSequence?: boolean
@@ -1053,7 +865,6 @@ export type ConversationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   createdAt?: boolean
   updatedAt?: boolean
   tenantMembership?: boolean | Prisma.TenantMembershipDefaultArgs<ExtArgs>
-  knowledgeBase?: boolean | Prisma.KnowledgeBaseDefaultArgs<ExtArgs>
   messages?: boolean | Prisma.Conversation$messagesArgs<ExtArgs>
   generationRuns?: boolean | Prisma.Conversation$generationRunsArgs<ExtArgs>
   _count?: boolean | Prisma.ConversationCountOutputTypeDefaultArgs<ExtArgs>
@@ -1063,7 +874,6 @@ export type ConversationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   id?: boolean
   tenantId?: boolean
   userId?: boolean
-  knowledgeBaseId?: boolean
   title?: boolean
   lastMessageAt?: boolean
   lastMessageSequence?: boolean
@@ -1072,14 +882,12 @@ export type ConversationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   createdAt?: boolean
   updatedAt?: boolean
   tenantMembership?: boolean | Prisma.TenantMembershipDefaultArgs<ExtArgs>
-  knowledgeBase?: boolean | Prisma.KnowledgeBaseDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["conversation"]>
 
 export type ConversationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   tenantId?: boolean
   userId?: boolean
-  knowledgeBaseId?: boolean
   title?: boolean
   lastMessageAt?: boolean
   lastMessageSequence?: boolean
@@ -1088,14 +896,12 @@ export type ConversationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   createdAt?: boolean
   updatedAt?: boolean
   tenantMembership?: boolean | Prisma.TenantMembershipDefaultArgs<ExtArgs>
-  knowledgeBase?: boolean | Prisma.KnowledgeBaseDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["conversation"]>
 
 export type ConversationSelectScalar = {
   id?: boolean
   tenantId?: boolean
   userId?: boolean
-  knowledgeBaseId?: boolean
   title?: boolean
   lastMessageAt?: boolean
   lastMessageSequence?: boolean
@@ -1105,28 +911,24 @@ export type ConversationSelectScalar = {
   updatedAt?: boolean
 }
 
-export type ConversationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "userId" | "knowledgeBaseId" | "title" | "lastMessageAt" | "lastMessageSequence" | "archivedAt" | "deletedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["conversation"]>
+export type ConversationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "userId" | "title" | "lastMessageAt" | "lastMessageSequence" | "archivedAt" | "deletedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["conversation"]>
 export type ConversationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tenantMembership?: boolean | Prisma.TenantMembershipDefaultArgs<ExtArgs>
-  knowledgeBase?: boolean | Prisma.KnowledgeBaseDefaultArgs<ExtArgs>
   messages?: boolean | Prisma.Conversation$messagesArgs<ExtArgs>
   generationRuns?: boolean | Prisma.Conversation$generationRunsArgs<ExtArgs>
   _count?: boolean | Prisma.ConversationCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ConversationIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tenantMembership?: boolean | Prisma.TenantMembershipDefaultArgs<ExtArgs>
-  knowledgeBase?: boolean | Prisma.KnowledgeBaseDefaultArgs<ExtArgs>
 }
 export type ConversationIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tenantMembership?: boolean | Prisma.TenantMembershipDefaultArgs<ExtArgs>
-  knowledgeBase?: boolean | Prisma.KnowledgeBaseDefaultArgs<ExtArgs>
 }
 
 export type $ConversationPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Conversation"
   objects: {
     tenantMembership: Prisma.$TenantMembershipPayload<ExtArgs>
-    knowledgeBase: Prisma.$KnowledgeBasePayload<ExtArgs>
     messages: Prisma.$MessagePayload<ExtArgs>[]
     generationRuns: Prisma.$GenerationRunPayload<ExtArgs>[]
   }
@@ -1134,7 +936,6 @@ export type $ConversationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     id: string
     tenantId: string
     userId: string
-    knowledgeBaseId: string
     title: string
     lastMessageAt: Date | null
     lastMessageSequence: number
@@ -1537,7 +1338,6 @@ readonly fields: ConversationFieldRefs;
 export interface Prisma__ConversationClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   tenantMembership<T extends Prisma.TenantMembershipDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TenantMembershipDefaultArgs<ExtArgs>>): Prisma.Prisma__TenantMembershipClient<runtime.Types.Result.GetResult<Prisma.$TenantMembershipPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
-  knowledgeBase<T extends Prisma.KnowledgeBaseDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.KnowledgeBaseDefaultArgs<ExtArgs>>): Prisma.Prisma__KnowledgeBaseClient<runtime.Types.Result.GetResult<Prisma.$KnowledgeBasePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   messages<T extends Prisma.Conversation$messagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Conversation$messagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   generationRuns<T extends Prisma.Conversation$generationRunsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Conversation$generationRunsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$GenerationRunPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
@@ -1572,7 +1372,6 @@ export interface ConversationFieldRefs {
   readonly id: Prisma.FieldRef<"Conversation", 'String'>
   readonly tenantId: Prisma.FieldRef<"Conversation", 'String'>
   readonly userId: Prisma.FieldRef<"Conversation", 'String'>
-  readonly knowledgeBaseId: Prisma.FieldRef<"Conversation", 'String'>
   readonly title: Prisma.FieldRef<"Conversation", 'String'>
   readonly lastMessageAt: Prisma.FieldRef<"Conversation", 'DateTime'>
   readonly lastMessageSequence: Prisma.FieldRef<"Conversation", 'Int'>

@@ -89,7 +89,6 @@ export class ConversationAccessGuard implements CanActivate {
       conversationId: conversation.id,
       tenantId: conversation.tenantId,
       userId: conversation.userId,
-      knowledgeBaseId: conversation.knowledgeBaseId,
       archivedAt: conversation.archivedAt,
       lastMessageSequence: conversation.lastMessageSequence,
     };

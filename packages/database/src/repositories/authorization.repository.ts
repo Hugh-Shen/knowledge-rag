@@ -112,9 +112,51 @@ export class AuthorizationRepository {
         id: true,
         tenantId: true,
         userId: true,
-        knowledgeBaseId: true,
         archivedAt: true,
         lastMessageSequence: true,
+      },
+    });
+  }
+
+  /**
+   * 查询当前用户在指定租户下可以访问的 ACTIVE 知识库。
+   *
+   * 租户 OWNER / ADMIN 可以访问该租户下所有 ACTIVE 知识库。
+   * 普通成员必须拥有有效的 KnowledgeBaseMembership。
+   *
+   * tenantId 和 userId 必须来自已经验证的服务端上下文。
+   */
+  findAccessibleKnowledgeBases(
+    tenantId: string,
+    userId: string,
+    isTenantAdmin: boolean,
+  ) {
+    return this.prisma.knowledgeBase.findMany({
+      where: {
+        tenantId,
+        status: 'ACTIVE',
+
+        ...(isTenantAdmin
+          ? {}
+          : {
+              memberships: {
+                some: {
+                  tenantId,
+                  userId,
+                  status: 'ACTIVE',
+                },
+              },
+            }),
+      },
+
+      select: {
+        id: true,
+        tenantId: true,
+        name: true,
+      },
+
+      orderBy: {
+        name: 'asc',
       },
     });
   }

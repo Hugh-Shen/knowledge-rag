@@ -237,7 +237,6 @@ export const ConversationScalarFieldEnum = {
   id: 'id',
   tenantId: 'tenantId',
   userId: 'userId',
-  knowledgeBaseId: 'knowledgeBaseId',
   title: 'title',
   lastMessageAt: 'lastMessageAt',
   lastMessageSequence: 'lastMessageSequence',

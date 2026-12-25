@@ -54,7 +54,6 @@ export interface ConversationContext {
   conversationId: string;
   tenantId: string;
   userId: string;
-  knowledgeBaseId: string;
   archivedAt: Date | null;
   lastMessageSequence: number;
 }

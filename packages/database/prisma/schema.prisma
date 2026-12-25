@@ -177,8 +177,6 @@ model KnowledgeBase {
 
   documents Document[]
 
-  conversations Conversation[]
-
   // 供 KnowledgeBaseMembership 建立复合外键使用。
   @@unique([id, tenantId], map: "knowledge_bases_id_tenant_id_key")
   // 同一租户内不能重复使用 slug。
@@ -549,15 +547,10 @@ model Conversation {
 
   userId String @map("user_id") @db.Uuid
 
-  knowledgeBaseId String @map("knowledge_base_id") @db.Uuid
-
   title String @default("新会话") @db.VarChar(120)
 
-  // 最后一条消息的创建时间。
-  // 新会话尚无消息，因此允许为空。
   lastMessageAt DateTime? @map("last_message_at") @db.Timestamptz(3)
 
-  // 消息序列的当前高水位。
   lastMessageSequence Int @default(0) @map("last_message_sequence")
 
   archivedAt DateTime? @map("archived_at") @db.Timestamptz(3)
@@ -568,21 +561,14 @@ model Conversation {
 
   updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  // 创建者必须属于当前租户。
   tenantMembership TenantMembership @relation(fields: [tenantId, userId], references: [tenantId, userId], onDelete: Restrict)
-
-  // 知识库必须属于当前租户。
-  knowledgeBase KnowledgeBase @relation(fields: [knowledgeBaseId, tenantId], references: [id, tenantId], onDelete: Restrict)
 
   messages Message[]
 
   generationRuns GenerationRun[]
 
-  // 会话列表按最近消息时间排序。
-  // id 用于相同时间下的稳定排序。
   @@index([tenantId, userId, deletedAt, lastMessageAt, id], map: "conversations_owner_activity_idx")
-  // 支持按知识库查询会话。
-  @@index([knowledgeBaseId, deletedAt, lastMessageAt], map: "conversations_kb_activity_idx")
+
   @@map("conversations")
 }
 

@@ -3,13 +3,15 @@ import { Module } from '@nestjs/common';
 
 import { AuthModule } from '../../auth/auth.module.js';
 
-import { TenantMembershipGuard } from '../guards/tenant-membership.guard.js';
 import { TenantRolesGuard } from '../guards/tenant-roles.guard.js';
+import { TenantMembershipGuard } from '../guards/tenant-membership.guard.js';
 import { KnowledgeBaseAccessGuard } from '../guards/knowledge-base-access.guard.js';
 import { KnowledgeBaseRolesGuard } from '../guards/knowledge-base-roles.guard.js';
+import { ConversationAccessGuard } from '../guards/conversation-access.guard.js';
+
+import { KnowledgeBaseScopeResolver } from './knowledge-base-scope.service.js';
 
 import { AuthorizationController } from './authorization.controller.js';
-import { ConversationAccessGuard } from '../guards/conversation-access.guard.js';
 
 @Module({
   imports: [
@@ -27,6 +29,7 @@ import { ConversationAccessGuard } from '../guards/conversation-access.guard.js'
     KnowledgeBaseAccessGuard,
     KnowledgeBaseRolesGuard,
     ConversationAccessGuard,
+    KnowledgeBaseScopeResolver,
   ],
 
   exports: [
@@ -35,6 +38,7 @@ import { ConversationAccessGuard } from '../guards/conversation-access.guard.js'
     KnowledgeBaseAccessGuard,
     KnowledgeBaseRolesGuard,
     ConversationAccessGuard,
+    KnowledgeBaseScopeResolver,
   ],
 })
 export class AuthorizationModule {}
