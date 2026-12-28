@@ -1,4 +1,4 @@
-import { Logger } from '@nestjs/common';
+import { Logger, UnsupportedMediaTypeException } from '@nestjs/common';
 
 import {
   OnWorkerEvent,
@@ -17,27 +17,37 @@ import {
   indexDocumentJobPayloadSchema,
 } from '@knowledge-rag/contracts';
 
+import {
+  DocumentIngestionService,
+  IngestionInvariantError,
+} from '../ingestion/document-ingestion.service.js';
+
 @Processor(INDEXING_QUEUE_NAME)
 export class IndexingJobProcessor extends WorkerHost {
-  private readonly logger = new Logger(IndexingJobProcessor.name);
+  private readonly logger = new Logger(
+    IndexingJobProcessor.name,
+  );
+
+  constructor(
+    private readonly ingestionService: DocumentIngestionService,
+  ) {
+    super();
+  }
 
   async process(
     job: Job<unknown, void, string>,
   ): Promise<void> {
-    // 确认任务类型
     if (job.name !== INDEX_DOCUMENT_JOB_NAME) {
       throw new UnrecoverableError(
         `Unsupported job name: ${job.name}`,
       );
     }
 
-    // 消费者侧再次校验，不能完全信任 Redis 中的数据
     const result = indexDocumentJobPayloadSchema.safeParse(
       job.data,
     );
 
     if (!result.success) {
-      // Payload 格式错误属于不可恢复错误，不需要重复重试
       throw new UnrecoverableError(
         `Invalid indexing job payload: ${result.error.message}`,
       );
@@ -46,28 +56,57 @@ export class IndexingJobProcessor extends WorkerHost {
     const payload = result.data;
 
     this.logger.log(
-      `Received indexing job: ${job.id}`,
+      `Start ingestion: indexingJobId=${payload.indexingJobId}, ` +
+      `documentId=${payload.documentId}, ` +
+      `documentVersionId=${payload.documentVersionId}`,
     );
 
-    this.logger.log(
-      `Document: ${payload.documentId}, Version: ${payload.documentVersionId}`,
-    );
+    try {
+      const state = await this.ingestionService.process(
+        payload,
 
-    await job.updateProgress(100);
+        async (progress) => {
+          await job.updateProgress(progress);
+        },
+      );
 
-    this.logger.log(
-      `Indexing job payload validated: ${payload.indexingJobId}`,
-    );
+      this.logger.log(
+        `Ingestion ${state.toLowerCase()}: ` +
+        `indexingJobId=${payload.indexingJobId}`,
+      );
+    } catch (error) {
+      if (error instanceof IngestionInvariantError) {
+        throw new UnrecoverableError(error.message);
+      }
 
-    // 本节只验证队列通信。
-    // 实际解析、Chunking、Embedding 和向量写入
-    // 在后续 Document Ingestion Pipeline 中实现。
+      const unrecoverable =error instanceof UnsupportedMediaTypeException;
+
+      const attempts = job.opts.attempts ?? 1;
+
+      const willRetry =
+        !unrecoverable &&
+        job.attemptsMade + 1 < attempts;
+
+      await this.ingestionService.markFailure({
+        payload,
+        error,
+        willRetry,
+      });
+
+      if (unrecoverable) {
+        throw new UnrecoverableError(
+          error.message,
+        );
+      }
+
+      throw error;
+    }
   }
 
   @OnWorkerEvent('completed')
   onCompleted(job: Job<unknown, void, string>): void {
     this.logger.log(
-      `Job completed: ${job.id}`,
+      `BullMQ job completed: ${job.id}`,
     );
   }
 
@@ -77,7 +116,8 @@ export class IndexingJobProcessor extends WorkerHost {
     error: Error,
   ): void {
     this.logger.error(
-      `Job failed: ${job?.id ?? 'unknown'}, ${error.message}`,
+      `BullMQ job failed: ${job?.id ?? 'unknown'}, ` +
+      `${error.message}`,
       error.stack,
     );
   }

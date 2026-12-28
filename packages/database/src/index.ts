@@ -29,6 +29,7 @@ export {
   AuthorizationRepository,
   ConversationRepository,
   DocumentRepository,
+  DocumentIngestionRepository,
 } from './repositories/index.js';
 
 export type {

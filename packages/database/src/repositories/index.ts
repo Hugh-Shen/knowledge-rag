@@ -34,3 +34,12 @@ export type {
   IndexingJobTypeValue,
   IndexingJobStatusValue,
 } from './document.repository.js';
+
+export {
+  DocumentIngestionRepository,
+} from './document-ingestion.repository.js';
+
+export type {
+  IngestionJobPayload,
+  PersistIngestionInput,
+} from './document-ingestion.repository.js';

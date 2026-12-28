@@ -11,6 +11,7 @@ import {
 } from '@knowledge-rag/config/runtime';
 
 import { WorkerConfigModule } from '../config/config.module.js';
+import { DocumentIngestionModule } from '../ingestion/document-ingestion.module.js';
 import { IndexingJobProcessor } from './indexing-job.processor.js';
 
 @Module({
@@ -34,8 +35,11 @@ import { IndexingJobProcessor } from './indexing-job.processor.js';
     BullModule.registerQueue({
       name: INDEXING_QUEUE_NAME,
     }),
+    DocumentIngestionModule,
   ],
 
-  providers: [IndexingJobProcessor],
+  providers: [
+    IndexingJobProcessor,
+  ],
 })
 export class IndexingQueueModule {}

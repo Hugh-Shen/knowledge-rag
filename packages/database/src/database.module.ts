@@ -14,6 +14,7 @@ import { UserRepository } from './repositories/user.repository.js';
 import { AuthorizationRepository } from './repositories/authorization.repository.js';
 import { ConversationRepository } from './repositories/conversation.repository.js';
 import { DocumentRepository } from './repositories/document.repository.js';
+import { DocumentIngestionRepository } from './repositories/document-ingestion.repository.js';
 
 /**
  * DatabaseModule 的异步注册配置。
@@ -60,6 +61,7 @@ export class DatabaseModule {
         AuthorizationRepository,
         ConversationRepository,
         DocumentRepository, 
+        DocumentIngestionRepository,
       ],
 
       exports: [
@@ -68,6 +70,7 @@ export class DatabaseModule {
         AuthorizationRepository,
         ConversationRepository,
         DocumentRepository, 
+        DocumentIngestionRepository,
       ],
     };
   }
