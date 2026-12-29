@@ -41,3 +41,8 @@ export type {
   IndexingJobTypeValue,
   IndexingJobStatusValue,
 } from './repositories/index.js';
+
+export type {
+  VectorSearchCandidate,
+  VectorSearchInput,
+} from './repositories/vector.repository.js';

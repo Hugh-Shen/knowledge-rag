@@ -1,0 +1,94 @@
+import { Module } from '@nestjs/common';
+
+import { ConfigService } from '@nestjs/config';
+
+import {
+  OpenAIEmbeddingProvider,
+  OpenAIRelevanceScorer,
+} from '@knowledge-rag/ai';
+
+import {
+  AppConfigModule,
+} from '../config/config.module.js';
+
+import {
+  AuthModule,
+} from '../auth/auth.module.js';
+
+import {
+  AuthorizationModule,
+} from '../common/authorization/authorization.module.js';
+
+import {
+  EMBEDDING_PROVIDER,
+  RELEVANCE_SCORER,
+} from './retrieval.tokens.js';
+
+import {
+  RetrievalService,
+} from './retrieval.service.js';
+
+import {
+  RetrievalController,
+} from './retrieval.controller.js';
+
+@Module({
+  imports: [
+    AppConfigModule,
+    AuthModule,
+    AuthorizationModule,
+  ],
+
+  controllers: [
+    RetrievalController,
+  ],
+
+  providers: [
+    {
+      provide: EMBEDDING_PROVIDER,
+
+      inject: [ConfigService],
+
+      useFactory: (
+        configService: ConfigService,
+      ) => {
+        return new OpenAIEmbeddingProvider(
+          configService.getOrThrow<string>(
+            'OPENAI_API_KEY',
+          ),
+
+          configService.getOrThrow<string>(
+            'OPENAI_EMBEDDING_MODEL',
+          ),
+        );
+      },
+    },
+
+    {
+      provide: RELEVANCE_SCORER,
+
+      inject: [ConfigService],
+
+      useFactory: (
+        configService: ConfigService,
+      ) => {
+        return new OpenAIRelevanceScorer(
+          configService.getOrThrow<string>(
+            'OPENAI_API_KEY',
+          ),
+
+          configService.getOrThrow<string>(
+            'OPENAI_RERANK_MODEL',
+          ),
+        );
+      },
+    },
+
+    RetrievalService,
+  ],
+
+  exports: [
+    RetrievalService,
+  ],
+})
+export class RetrievalModule {}

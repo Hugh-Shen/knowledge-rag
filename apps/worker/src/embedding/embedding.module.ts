@@ -9,7 +9,7 @@ import {
 
 import {
   OpenAIEmbeddingProvider,
-} from './openai-embedding.provider.js';
+} from '@knowledge-rag/ai';
 
 @Module({
   imports: [

@@ -47,3 +47,8 @@ export type {
 export {
   VectorRepository,
 } from './vector.repository.js';
+
+export type {
+  VectorSearchCandidate,
+  VectorSearchInput,
+} from './vector.repository.js';

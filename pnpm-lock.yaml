@@ -35,6 +35,9 @@ importers:
 
   apps/api:
     dependencies:
+      '@knowledge-rag/ai':
+        specifier: workspace:*
+        version: link:../../packages/ai
       '@knowledge-rag/config':
         specifier: workspace:*
         version: link:../../packages/config
@@ -199,6 +202,9 @@ importers:
 
   apps/worker:
     dependencies:
+      '@knowledge-rag/ai':
+        specifier: workspace:*
+        version: link:../../packages/ai
       '@knowledge-rag/config':
         specifier: workspace:*
         version: link:../../packages/config
@@ -247,9 +253,6 @@ importers:
       nestjs-pino:
         specifier: ^5.3.2
         version: 5.3.2(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@12.6.3)(pino-http@11.0.0)(pino@10.4.0)(rxjs@7.8.2)
-      openai:
-        specifier: ^7.82.1
-        version: 7.82.1(undici@7.30.5)(zod@4.6.7)
       pino:
         specifier: ^10.4.0
         version: 10.4.0
@@ -317,6 +320,18 @@ importers:
       vitest:
         specifier: ^4.1.2
         version: 4.1.12(@types/node@24.19.4)(@vitest/coverage-v8@4.1.12)(vite@8.4.2(@types/node@24.19.4)(jiti@2.7.0))
+
+  packages/ai:
+    dependencies:
+      '@knowledge-rag/rag-core':
+        specifier: workspace:*
+        version: link:../rag-core
+      gpt-tokenizer:
+        specifier: ^4.1.2
+        version: 4.1.2
+      openai:
+        specifier: ^7.82.1
+        version: 7.82.1(undici@7.30.5)(zod@4.6.7)
 
   packages/config:
     dependencies:

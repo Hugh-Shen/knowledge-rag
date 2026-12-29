@@ -25,6 +25,87 @@ export interface ExistingEmbeddingInput {
   }>;
 }
 
+export interface VectorSearchInput {
+  tenantId: string;
+
+  knowledgeBaseIds: readonly string[];
+
+  model: string;
+
+  queryVector: readonly number[];
+
+  limit: number;
+
+  efSearch?: number;
+}
+
+export interface VectorSearchCandidate {
+  chunkId: string;
+  chunkIndex: number;
+
+  content: string;
+  contentSha256: string;
+  tokenCount: number;
+
+  startIndex: number;
+  endIndex: number;
+
+  sectionPath?: readonly string[];
+  structureConfidence: number | null;
+  pageNumber: number | null;
+
+  tenantId: string;
+  knowledgeBaseId: string;
+  documentId: string;
+  documentName: string;
+
+  documentVersionId: string;
+  versionNumber: number;
+  versionLabel: string | null;
+
+  publicationStatus:
+    | 'DRAFT'
+    | 'PUBLISHED'
+    | 'SUPERSEDED'
+    | 'WITHDRAWN';
+
+  publishedAt: Date | null;
+  effectiveFrom: Date | null;
+  effectiveTo: Date | null;
+
+  cosineDistance: number;
+}
+
+interface VectorSearchRow
+  extends Omit<VectorSearchCandidate, 'sectionPath'> {
+  sectionPath: unknown;
+}
+
+function parseSectionPath(
+  value: unknown,
+): readonly string[] | undefined {
+  let parsed = value;
+
+  if (typeof parsed === 'string') {
+    try {
+      parsed = JSON.parse(parsed);
+    } catch {
+      return undefined;
+    }
+  }
+
+  if (!Array.isArray(parsed)) {
+    return undefined;
+  }
+
+  const path = parsed.filter(
+    (item): item is string =>
+      typeof item === 'string',
+  );
+
+  return path.length > 0 ? path : undefined;
+}
+
 @Injectable()
 export class VectorRepository {
   constructor(
@@ -185,6 +266,178 @@ export class VectorRepository {
         `,
       );
     }
+  }
+
+  /**
+   * 根据 Query Vector 检索候选 Chunk。
+   *
+   * 重要：
+   * tenantId 和 knowledgeBaseIds 必须来自服务端
+   * 已验证的 KnowledgeBaseScopeResolver。
+   *
+   * 本方法不接受任何来自客户端的权限范围。
+   */
+  async searchCandidates(
+    input: VectorSearchInput,
+  ): Promise<VectorSearchCandidate[]> {
+    if (input.knowledgeBaseIds.length === 0) {
+      return [];
+    }
+
+    if (
+      input.queryVector.length !== 1536 ||
+      !input.queryVector.every(Number.isFinite)
+    ) {
+      throw new Error(
+        'Invalid query embedding vector',
+      );
+    }
+
+    if (!input.model.trim()) {
+      throw new Error(
+        'Embedding model must not be empty',
+      );
+    }
+
+    if (
+      !Number.isInteger(input.limit) ||
+      input.limit < 1 ||
+      input.limit > 200
+    ) {
+      throw new Error(
+        'Vector search limit must be between 1 and 200',
+      );
+    }
+
+    const efSearch = input.efSearch ?? 100;
+
+    if (
+      !Number.isInteger(efSearch) ||
+      efSearch < 1 ||
+      efSearch > 1000
+    ) {
+      throw new Error(
+        'Invalid HNSW ef_search value',
+      );
+    }
+
+    const knowledgeBaseParams = Prisma.join(
+      input.knowledgeBaseIds.map(
+        (id) => Prisma.sql`${id}::uuid`,
+      ),
+    );
+
+    const vectorLiteral = JSON.stringify(
+      input.queryVector,
+    );
+
+    const rows = await this.prisma.$transaction(
+      async (tx) => {
+        // 只在当前事务中调整 HNSW 参数。
+        // true 表示事务结束后自动恢复。
+        await tx.$queryRaw(
+          Prisma.sql`
+            SELECT
+              set_config(
+                'hnsw.ef_search',
+                ${String(efSearch)},
+                true
+              ),
+              set_config(
+                'hnsw.iterative_scan',
+                'strict_order',
+                true
+              )
+          `,
+        );
+
+        return tx.$queryRaw<VectorSearchRow[]>(
+          Prisma.sql`
+            SELECT
+              c.id::text AS "chunkId",
+              c.chunk_index AS "chunkIndex",
+
+              c.content AS "content",
+              c.content_sha256 AS "contentSha256",
+              c.token_count AS "tokenCount",
+
+              c.start_index AS "startIndex",
+              c.end_index AS "endIndex",
+
+              c.section_path AS "sectionPath",
+              c.structure_confidence AS "structureConfidence",
+              c.page_number AS "pageNumber",
+
+              d.tenant_id::text AS "tenantId",
+              d.knowledge_base_id::text AS "knowledgeBaseId",
+              d.id::text AS "documentId",
+              d.name AS "documentName",
+
+              dv.id::text AS "documentVersionId",
+              dv.version_number AS "versionNumber",
+              dv.version_label AS "versionLabel",
+
+              dv.publication_status::text AS "publicationStatus",
+
+              dv.published_at AS "publishedAt",
+              dv.effective_from AS "effectiveFrom",
+              dv.effective_to AS "effectiveTo",
+
+              (
+                ce.embedding <=> ${vectorLiteral}::vector
+              )::double precision AS "cosineDistance"
+
+            FROM chunk_embeddings ce
+
+            INNER JOIN chunks c
+              ON c.id = ce.chunk_id
+
+            INNER JOIN documents d
+              ON d.id = c.document_id
+
+            INNER JOIN knowledge_bases kb
+              ON kb.id = d.knowledge_base_id
+             AND kb.tenant_id = d.tenant_id
+
+            INNER JOIN document_versions dv
+              ON dv.id = c.document_version_id
+             AND dv.document_id = c.document_id
+
+            WHERE
+              ce.embedding_model = ${input.model}
+              AND ce.dimensions = 1536
+
+              AND d.tenant_id = ${input.tenantId}::uuid
+
+              AND d.knowledge_base_id IN (
+                ${knowledgeBaseParams}
+              )
+
+              AND d.status = 'ACTIVE'
+              AND d.deleted_at IS NULL
+
+              AND kb.status = 'ACTIVE'
+
+              AND dv.processing_status = 'INDEXED'
+
+            ORDER BY
+              ce.embedding <=> ${vectorLiteral}::vector ASC
+
+            LIMIT ${input.limit}
+          `,
+        );
+      },
+    );
+
+    return rows.map((row) => ({
+      ...row,
+
+      sectionPath: parseSectionPath(
+        row.sectionPath,
+      ),
+
+      cosineDistance: Number(row.cosineDistance),
+    }));
   }
 
   private validateRecord(
