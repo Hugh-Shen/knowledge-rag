@@ -144,6 +144,8 @@ function toEnrichmentChunk(
       status: validityStatus,
       asOf: retrieval.asOf,
     },
+
+    authorityAssessment: versionResult.authorityAssessment,
   };
 }
 

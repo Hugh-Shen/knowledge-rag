@@ -56,6 +56,8 @@ export interface ContextEnrichmentChunk {
     status: DocumentValidityStatus;
     asOf: Date;
   };
+  
+  authorityAssessment: RetrievalResult['authorityAssessment'];
 }
 
 /**
@@ -80,6 +82,7 @@ export interface EvidenceSource {
 
   relevanceScore: number | null;
   retrievalRank: number | null;
+  retrieval: RetrievalResult['retrieval'] | null;
 }
 
 /**
@@ -135,6 +138,8 @@ export interface AssembledEvidence {
    * 只列入确实贡献文本区间的原始 Chunk。
    */
   sourceChunkIds: string[];
+
+  authorityAssessment: RetrievalResult['authorityAssessment'];
 }
 
 /**

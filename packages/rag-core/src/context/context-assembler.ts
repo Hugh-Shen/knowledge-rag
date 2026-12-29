@@ -216,6 +216,8 @@ function createSource(input: {
 
   relevanceScore: number | null;
   retrievalRank: number | null;
+
+  retrieval: RetrievalResult['retrieval'] | null;
 }): EvidenceSource {
   return {
     ...input,
@@ -236,7 +238,7 @@ function fromRetrievalResult(
 
       startIndex: result.chunk.startIndex,
       endIndex: result.chunk.endIndex,
-
+      
       ...(result.chunk.sectionPath !== undefined
         ? { sectionPath: result.chunk.sectionPath }
         : {}),
@@ -260,6 +262,8 @@ function fromRetrievalResult(
 
     validityStatus: result.validity.status,
 
+    authorityAssessment: result.authorityAssessment,
+
     source: createSource({
       chunkId: result.chunk.id,
       chunkIndex: result.chunk.index,
@@ -281,6 +285,7 @@ function fromRetrievalResult(
 
       relevanceScore: result.relevance.score,
       retrievalRank: result.retrieval.rank,
+      retrieval: null,
     }),
   };
 }
@@ -323,6 +328,8 @@ function fromEnrichmentChunk(
 
     validityStatus: result.validity.status,
 
+    authorityAssessment: result.authorityAssessment,
+
     source: createSource({
       chunkId: result.chunk.id,
       chunkIndex: result.chunk.index,
@@ -345,6 +352,7 @@ function fromEnrichmentChunk(
       // 相邻补充文本没有经过独立的 Reranker 评分。
       relevanceScore: null,
       retrievalRank: null,
+      retrieval: null,
     }),
   };
 }
@@ -570,6 +578,8 @@ function buildEvidence(
       : {}),
 
     sourceChunkIds,
+
+    authorityAssessment: input.interval.authorityAssessment,
   };
 }
 
@@ -752,6 +762,8 @@ function renderEvidence(
     },
 
     validity: evidence.validityStatus,
+
+    documentAuthority: evidence.authorityAssessment,
 
     relevance: {
       score: evidence.relevanceScore,

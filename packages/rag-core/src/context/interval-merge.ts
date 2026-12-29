@@ -2,6 +2,10 @@ import type {
   EvidenceSource,
 } from './context-types.js';
 
+import type {
+  RetrievalResult,
+} from '../retrieval/retrieval-result.js';
+
 export interface ContextChunkFragment {
   chunk: {
     id: string;
@@ -49,6 +53,8 @@ export interface ContextChunkFragment {
     | 'UNKNOWN';
 
   source: EvidenceSource;
+
+  authorityAssessment: RetrievalResult['authorityAssessment'];
 }
 
 export interface MergedContextInterval {
@@ -68,6 +74,8 @@ export interface MergedContextInterval {
   sources: EvidenceSource[];
 
   sectionPath?: readonly string[];
+
+  authorityAssessment: RetrievalResult['authorityAssessment'];
 }
 
 /**
@@ -100,6 +108,15 @@ function assertSameCoordinateSpace(
   ) {
     throw new ContextIntervalInvariantError(
       'Chunks from the same DocumentVersion have inconsistent validity status',
+    );
+  }
+
+  if (
+    current.authorityAssessment !==
+    next.authorityAssessment
+  ) {
+    throw new ContextIntervalInvariantError(
+      'Chunks from the same interval have inconsistent authority assessment',
     );
   }
 }
@@ -155,6 +172,8 @@ export function mergeContextIntervals(
 
         sources: [fragment.source],
 
+        authorityAssessment: fragment.authorityAssessment,
+
         ...(chunk.sectionPath
           ? { sectionPath: chunk.sectionPath }
           : {}),
@@ -185,6 +204,8 @@ export function mergeContextIntervals(
         endIndex: chunk.endIndex,
 
         sources: [fragment.source],
+
+        authorityAssessment: fragment.authorityAssessment,
 
         ...(chunk.sectionPath
           ? { sectionPath: chunk.sectionPath }
