@@ -36,7 +36,7 @@ export class TextDocumentParser implements DocumentParser {
   async parse(
     input: DocumentParseInput,
   ): Promise<ParsedBlockInput[]> {
-    const text = input.buffer.toString('utf8')
+    const text = new TextDecoder().decode(input.buffer)
       .replace(/\r\n?/g, '\n');
 
     const lines = text.split('\n');

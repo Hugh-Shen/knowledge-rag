@@ -1,12 +1,7 @@
 import { Injectable } from '@nestjs/common';
-
-import {
-  Prisma,
-} from '../generated/prisma/client.js';
-
-import {
-  PrismaService,
-} from '../prisma.service.js';
+import { Prisma } from '../generated/prisma/client.js';
+import { PrismaService } from '../prisma.service.js';
+import { VectorRepository } from './vector.repository.js';
 
 export interface IngestionJobPayload {
   indexingJobId: string;
@@ -36,12 +31,20 @@ export interface PersistIngestionInput {
     structureConfidence?: number;
     pageNumber?: number;
   }>;
+  embeddings: Array<{
+    chunkId: string;
+    embeddingModel: string;
+    dimensions: number;
+    contentSha256: string;
+    vector: readonly number[];
+  }>;
 }
 
 @Injectable()
 export class DocumentIngestionRepository {
   constructor(
     private readonly prisma: PrismaService,
+    private readonly vectorRepository: VectorRepository,
   ) {}
 
   /**
@@ -154,11 +157,16 @@ export class DocumentIngestionRepository {
         },
       });
 
-      await tx.documentVersion.update({
+      await tx.documentVersion.updateMany({
         where: {
           id: input.documentVersionId,
+          // 已经索引成功的版本继续保持 INDEXED。
+          // 重新索引期间仍然可以使用原有索引。
+          processingStatus: {
+            not: 'INDEXED',
+          },
         },
-
+      
         data: {
           processingStatus: 'PROCESSING',
         },
@@ -243,40 +251,78 @@ export class DocumentIngestionRepository {
         );
       }
 
+      // 1. Upsert 当前版本的 Chunk。
+      // 相同 ID 的 Chunk 会保留原有记录，避免破坏已有向量关联。
+          
+      for (const chunk of input.chunks) {
+        const chunkData = {
+          documentId: input.documentId,
+          documentVersionId: input.documentVersionId,
+        
+          chunkIndex: chunk.chunkIndex,
+        
+          content: chunk.content,
+          contentSha256: chunk.contentSha256,
+          tokenCount: chunk.tokenCount,
+        
+          startIndex: chunk.startIndex,
+          endIndex: chunk.endIndex,
+        
+          sectionPath: chunk.sectionPath
+            ? [...chunk.sectionPath]
+            : Prisma.JsonNull,
+        
+          structureConfidence:
+            chunk.structureConfidence ?? null,
+        
+          pageNumber:
+            chunk.pageNumber ?? null,
+        };
+      
+        await tx.chunk.upsert({
+          where: {
+            id: chunk.id,
+          },
+        
+          create: {
+            id: chunk.id,
+            ...chunkData,
+          },
+        
+          update: chunkData,
+        });
+      }
+
+      // 2. 在同一个数据库事务内写入向量。
+      // 任何一条向量写入失败，Chunk 变更也会一起回滚。
+
+      await this.vectorRepository.upsertInTransaction(
+        tx,
+        input.embeddings,
+      );
+
+      // 3. 清理本次结果中已经不存在的旧 Chunk。
+      // 由于 chunk_embeddings 使用 ON DELETE CASCADE，
+      // 对应的旧向量也会自动清理。
+
+      const currentChunkIds = input.chunks.map(
+        (chunk) => chunk.id,
+      );
+
       await tx.chunk.deleteMany({
         where: {
           documentId: input.documentId,
           documentVersionId: input.documentVersionId,
+        
+          ...(currentChunkIds.length > 0
+            ? {
+                id: {
+                  notIn: currentChunkIds,
+                },
+              }
+            : {}),
         },
       });
-
-      if (input.chunks.length > 0) {
-        await tx.chunk.createMany({
-          data: input.chunks.map((chunk) => ({
-            id: chunk.id,
-            documentId: input.documentId,
-            documentVersionId: input.documentVersionId,
-
-            chunkIndex: chunk.chunkIndex,
-
-            content: chunk.content,
-            contentSha256: chunk.contentSha256,
-            tokenCount: chunk.tokenCount,
-
-            startIndex: chunk.startIndex,
-            endIndex: chunk.endIndex,
-
-            sectionPath: chunk.sectionPath
-              ? [...chunk.sectionPath]
-              : undefined,
-
-            structureConfidence:
-              chunk.structureConfidence,
-
-            pageNumber: chunk.pageNumber,
-          })),
-        });
-      }
 
       await tx.documentVersion.update({
         where: {
@@ -352,6 +398,10 @@ export class DocumentIngestionRepository {
         await tx.documentVersion.updateMany({
           where: {
             id: input.documentVersionId,
+            // 只有此前没有可用索引的版本才标记为 FAILED。
+            processingStatus: {
+              not: 'INDEXED',
+            },
           },
 
           data: {

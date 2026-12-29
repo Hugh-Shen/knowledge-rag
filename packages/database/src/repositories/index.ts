@@ -43,3 +43,7 @@ export type {
   IngestionJobPayload,
   PersistIngestionInput,
 } from './document-ingestion.repository.js';
+
+export {
+  VectorRepository,
+} from './vector.repository.js';

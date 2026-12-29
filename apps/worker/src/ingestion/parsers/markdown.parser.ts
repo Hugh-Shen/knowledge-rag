@@ -22,7 +22,7 @@ export class MarkdownDocumentParser implements DocumentParser {
   async parse(
     input: DocumentParseInput,
   ): Promise<ParsedBlockInput[]> {
-    const markdown = input.buffer.toString('utf8');
+    const markdown = new TextDecoder().decode(input.buffer);
 
     const lines = markdown.replace(/\r\n?/g, '\n').split('\n');
 

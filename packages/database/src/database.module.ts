@@ -15,6 +15,7 @@ import { AuthorizationRepository } from './repositories/authorization.repository
 import { ConversationRepository } from './repositories/conversation.repository.js';
 import { DocumentRepository } from './repositories/document.repository.js';
 import { DocumentIngestionRepository } from './repositories/document-ingestion.repository.js';
+import { VectorRepository } from './repositories/vector.repository.js';
 
 /**
  * DatabaseModule 的异步注册配置。
@@ -62,6 +63,7 @@ export class DatabaseModule {
         ConversationRepository,
         DocumentRepository, 
         DocumentIngestionRepository,
+        VectorRepository,
       ],
 
       exports: [
@@ -71,6 +73,7 @@ export class DatabaseModule {
         ConversationRepository,
         DocumentRepository, 
         DocumentIngestionRepository,
+        VectorRepository,
       ],
     };
   }

@@ -40,7 +40,7 @@ export class PdfDocumentParser implements DocumentParser {
     formData.append(
       'files',
       new File(
-        [input.buffer],
+        [Buffer.from(input.buffer)],
         input.originalFilename,
         { type: 'application/pdf' },
       ),

@@ -41,10 +41,15 @@ import {
   DocumentIngestionService,
 } from './document-ingestion.service.js';
 
+import {
+  EmbeddingModule,
+} from '../embedding/embedding.module.js';
+
 @Module({
   imports: [
     WorkerConfigModule,
     WorkerStorageModule,
+    EmbeddingModule,
   ],
 
   providers: [

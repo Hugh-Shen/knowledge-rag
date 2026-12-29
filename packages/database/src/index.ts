@@ -30,6 +30,7 @@ export {
   ConversationRepository,
   DocumentRepository,
   DocumentIngestionRepository,
+  VectorRepository,
 } from './repositories/index.js';
 
 export type {

@@ -120,7 +120,7 @@ export class HtmlDocumentParser implements DocumentParser {
     input: DocumentParseInput,
   ): Promise<ParsedBlockInput[]> {
     return parseHtmlBlocks(
-      input.buffer.toString('utf8'),
+      new TextDecoder().decode(input.buffer),
     );
   }
 }

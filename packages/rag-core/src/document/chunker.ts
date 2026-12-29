@@ -22,7 +22,11 @@ export interface ChunkVersionMetadata {
 }
 
 export interface ChunkingDependencies {
-  createId(): string;
+  createId(input: {
+    chunkIndex: number;
+    content: string;
+    contentSha256: string;
+  }): string;
   countTokens(text: string): number;
   hashContent(text: string): string;
 }
@@ -184,11 +188,18 @@ export function createDocumentChunks(
       range.startIndex,
       range.endIndex,
     );
+    const contentSha256 = dependencies.hashContent(content);
+
+    const chunkId = dependencies.createId({
+      chunkIndex,
+      content,
+      contentSha256,
+    });
 
     const metadata = {
       documentId: document.documentId,
       documentVersionId: document.documentVersionId,
-      chunkId: dependencies.createId(),
+      chunkId,
       chunkIndex,
       startIndex: range.startIndex,
       endIndex: range.endIndex,
@@ -213,7 +224,7 @@ export function createDocumentChunks(
 
     return {
       content,
-      contentSha256: dependencies.hashContent(content),
+      contentSha256,
       tokenCount: dependencies.countTokens(content),
       metadata,
     };
