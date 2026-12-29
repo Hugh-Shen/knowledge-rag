@@ -31,6 +31,7 @@ export {
   DocumentRepository,
   DocumentIngestionRepository,
   VectorRepository,
+  ContextRepository,
 } from './repositories/index.js';
 
 export type {
@@ -40,6 +41,8 @@ export type {
   DocumentPublicationStatus,
   IndexingJobTypeValue,
   IndexingJobStatusValue,
+  ContextChunkAnchor,
+  AdjacentChunkRecord,
 } from './repositories/index.js';
 
 export type {

@@ -52,3 +52,12 @@ export type {
   VectorSearchCandidate,
   VectorSearchInput,
 } from './vector.repository.js';
+
+export {
+  ContextRepository,
+} from './context.repository.js';
+
+export type {
+  ContextChunkAnchor,
+  AdjacentChunkRecord,
+} from './context.repository.js';

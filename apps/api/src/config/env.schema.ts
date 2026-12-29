@@ -30,6 +30,14 @@ export const apiEnvSchema = commonEnvSchema
       .min(1)
       .default('gpt-4o-mini'),
 
+    RAG_CONTEXT_TOKEN_BUDGET: z
+      .coerce
+      .number()
+      .int()
+      .min(500)
+      .max(100000)
+      .default(6000),
+
     JWT_ACCESS_SECRET: z
       .string()
       .regex(/^[a-fA-F0-9]{64}$/),

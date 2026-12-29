@@ -5,3 +5,7 @@ export {
 export {
   OpenAIRelevanceScorer,
 } from './retrieval/openai-relevance.scorer.js';
+
+export {
+  countOpenAITokens,
+} from './token-counter.js';

@@ -45,6 +45,10 @@ import {
   RetrievalService,
 } from './retrieval.service.js';
 
+import {
+  ContextAssemblyService,
+} from './context-assembly.service.js';
+
 @ApiTags('Retrieval')
 @ApiBearerAuth()
 @Controller('tenants/:tenantId/retrieval')
@@ -55,13 +59,14 @@ import {
 export class RetrievalController {
   constructor(
     private readonly retrievalService: RetrievalService,
+
+    private readonly contextAssemblyService: ContextAssemblyService,
   ) {}
 
   /**
-   * 执行一次完整检索。
+   * 执行 Retrieval Pipeline。
    *
-   * 用户只提供 Query 和可选的查询时间。
-   * 知识库范围完全由服务端解析。
+   * 用于独立观察向量召回、Reranker 评分和版本有效性。
    */
   @Post('search')
   async search(
@@ -86,9 +91,7 @@ export class RetrievalController {
 
     const result = await this.retrievalService.retrieve({
       query: body.query,
-
       userId: request.user.userId,
-
       tenant,
 
       asOf: body.asOf
@@ -96,11 +99,6 @@ export class RetrievalController {
         : undefined,
     });
 
-    /**
-     * scopeSnapshot 包含内部审计需要的 KnowledgeBase IDs。
-     *
-     * 当前诊断 API 不把这些 ID 返回给前端。
-     */
     const {
       scopeSnapshot,
       results,
@@ -129,6 +127,70 @@ export class RetrievalController {
           document,
         };
       }),
+    };
+  }
+
+  /**
+   * 执行 Retrieval + Context Assembly。
+   *
+   * 前端只提供 Query 和可选的业务查询时间。
+   * 不接受 Chunk、Document 或 KnowledgeBase IDs。
+   */
+  @Post('context')
+  async assembleContext(
+    @Req()
+    request: AuthorizationRequest,
+
+    @CurrentTenant()
+    tenant: TenantContext,
+
+    @Body(
+      new ZodValidationPipe(
+        RetrievalSearchRequestSchema,
+      ),
+    )
+    body: RetrievalSearchRequest,
+  ) {
+    if (!request.user) {
+      throw new UnauthorizedException(
+        '请先登录',
+      );
+    }
+
+    const context =
+      await this.contextAssemblyService.retrieveAndAssemble({
+        query: body.query,
+
+        userId: request.user.userId,
+
+        tenant,
+
+        asOf: body.asOf
+          ? new Date(body.asOf)
+          : undefined,
+      });
+
+    /**
+     * 不将内部授权快照和原始 Source Mapping
+     * 直接暴露为前端的引用接口。
+     *
+     * 后续真正的引用展示由 SourceMappingService 负责。
+     */
+    const {
+      scopeSnapshot,
+      sourceMappings: _sourceMappings,
+      ...response
+    } = context;
+
+    return {
+      ...response,
+
+      scope: {
+        accessibleKnowledgeBaseCount:
+          scopeSnapshot.knowledgeBaseIds.length,
+
+        resolvedAt: scopeSnapshot.resolvedAt,
+      },
     };
   }
 }

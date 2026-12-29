@@ -1,6 +1,10 @@
-import { Module } from '@nestjs/common';
+import {
+  Module,
+} from '@nestjs/common';
 
-import { ConfigService } from '@nestjs/config';
+import {
+  ConfigService,
+} from '@nestjs/config';
 
 import {
   OpenAIEmbeddingProvider,
@@ -27,6 +31,10 @@ import {
 import {
   RetrievalService,
 } from './retrieval.service.js';
+
+import {
+  ContextAssemblyService,
+} from './context-assembly.service.js';
 
 import {
   RetrievalController,
@@ -85,10 +93,13 @@ import {
     },
 
     RetrievalService,
+
+    ContextAssemblyService,
   ],
 
   exports: [
     RetrievalService,
+    ContextAssemblyService,
   ],
 })
 export class RetrievalModule {}
