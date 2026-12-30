@@ -30,6 +30,11 @@ export const apiEnvSchema = commonEnvSchema
       .min(1)
       .default('gpt-4o-mini'),
 
+    OPENAI_GENERATION_MODEL: z
+      .string()
+      .min(1)
+      .default('gpt-4.1-mini'),
+
     RAG_CONTEXT_TOKEN_BUDGET: z
       .coerce
       .number()

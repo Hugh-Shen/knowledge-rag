@@ -41,6 +41,10 @@ import {
   RetrievalModule,
 } from './retrieval/retrieval.module.js';
 
+import {
+  GenerationModule,
+} from './generation/generation.module.js';
+
 @Module({
   imports: [
     AppConfigModule,
@@ -60,6 +64,7 @@ import {
     AuthorizationModule,
     DocumentsModule,
     RetrievalModule,
+    GenerationModule,
   ],
 
   controllers: [

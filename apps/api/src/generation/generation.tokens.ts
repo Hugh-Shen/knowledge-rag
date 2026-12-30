@@ -1,0 +1,2 @@
+export const GENERATION_PROVIDER =
+  Symbol('GENERATION_PROVIDER');
