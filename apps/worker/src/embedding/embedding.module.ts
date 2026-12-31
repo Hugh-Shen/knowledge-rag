@@ -8,7 +8,11 @@ import {
 } from './embedding.tokens.js';
 
 import {
-  OpenAIEmbeddingProvider,
+  createEmbeddingProvider,
+} from '@knowledge-rag/ai';
+
+import type {
+  AiProviderName,
 } from '@knowledge-rag/ai';
 
 @Module({
@@ -25,14 +29,30 @@ import {
       useFactory: (
         configService: ConfigService,
       ) => {
-        return new OpenAIEmbeddingProvider(
-          configService.getOrThrow<string>(
-            'OPENAI_API_KEY',
+        const baseURL =
+          configService.get<string>('OPENAI_BASE_URL');
+
+        return createEmbeddingProvider(
+          configService.getOrThrow<AiProviderName>(
+            'AI_PROVIDER',
           ),
 
-          configService.getOrThrow<string>(
-            'OPENAI_EMBEDDING_MODEL',
-          ),
+          {
+            apiKey: configService.getOrThrow<string>(
+              'OPENAI_API_KEY',
+            ),
+
+            model: configService.getOrThrow<string>(
+              'OPENAI_EMBEDDING_MODEL',
+            ),
+
+            dimensions:
+              configService.getOrThrow<number>(
+                'OPENAI_EMBEDDING_DIMENSIONS',
+              ),
+
+            ...(baseURL ? { baseURL } : {}),
+          },
         );
       },
     },

@@ -89,17 +89,37 @@ interface RawScore {
   rationale: string;
 }
 
+export interface OpenAIRelevanceScorerOptions {
+  apiKey: string;
+  model: string;
+
+  /**
+   * 可选的 OpenAI 兼容端点地址。
+   *
+   * 留空时使用官方地址，填写后即可指向兼容服务。
+   */
+  baseURL?: string;
+}
+
 export class OpenAIRelevanceScorer
   implements RelevanceScorer
 {
+  readonly model: string;
+
   private readonly client: OpenAI;
 
   constructor(
-    apiKey: string,
-    readonly model: string,
+    options: OpenAIRelevanceScorerOptions,
   ) {
+    this.model = options.model;
+
     this.client = new OpenAI({
-      apiKey,
+      apiKey: options.apiKey,
+
+      ...(options.baseURL
+        ? { baseURL: options.baseURL }
+        : {}),
+
       timeout: 60_000,
       maxRetries: 3,
     });

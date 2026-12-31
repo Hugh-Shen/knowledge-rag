@@ -20,19 +20,49 @@ const MAX_BATCH_SIZE = 64;
 const MAX_BATCH_TOKENS = 100_000;
 const MAX_CONCURRENT_REQUESTS = 2;
 
+export interface OpenAIEmbeddingProviderOptions {
+  apiKey: string;
+  model: string;
+
+  /**
+   * 期望的向量维度。
+   *
+   * 必须与数据库 vector 列声明的维度一致，
+   * text-embedding-3 系列可通过该参数裁剪输出维度。
+   */
+  dimensions: number;
+
+  /**
+   * 可选的 OpenAI 兼容端点地址。
+   *
+   * 留空时使用官方地址，填写后即可指向
+   * DeepSeek / Qwen / Ollama / vLLM / Azure 等兼容服务。
+   */
+  baseURL?: string;
+}
+
 export class OpenAIEmbeddingProvider
   implements EmbeddingProvider
 {
-  readonly dimensions = 1536;
+  readonly model: string;
+
+  readonly dimensions: number;
 
   private readonly client: OpenAI;
 
   constructor(
-    apiKey: string,
-    readonly model: string,
+    options: OpenAIEmbeddingProviderOptions,
   ) {
+    this.model = options.model;
+    this.dimensions = options.dimensions;
+
     this.client = new OpenAI({
-      apiKey,
+      apiKey: options.apiKey,
+
+      ...(options.baseURL
+        ? { baseURL: options.baseURL }
+        : {}),
+
       timeout: 60_000,
 
       // 使用 SDK 的自动重试机制处理限流及临时错误。

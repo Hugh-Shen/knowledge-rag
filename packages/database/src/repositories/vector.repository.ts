@@ -19,6 +19,11 @@ export interface ChunkEmbeddingRecord {
 export interface ExistingEmbeddingInput {
   model: string;
 
+  /**
+   * 当前 Embedding 模型的向量维度。
+   */
+  dimensions: number;
+
   chunks: Array<{
     chunkId: string;
     contentSha256: string;
@@ -31,6 +36,13 @@ export interface VectorSearchInput {
   knowledgeBaseIds: readonly string[];
 
   model: string;
+
+  /**
+   * 当前 Embedding 模型的向量维度。
+   *
+   * 与 model 一起用于定位同一模型空间下的向量。
+   */
+  dimensions: number;
 
   queryVector: readonly number[];
 
@@ -184,7 +196,7 @@ export class VectorRepository {
       ) as number[];
 
       if (
-        vector.length !== 1536 ||
+        vector.length !== input.dimensions ||
         !vector.every(Number.isFinite)
       ) {
         throw new Error(
@@ -285,7 +297,7 @@ export class VectorRepository {
     }
 
     if (
-      input.queryVector.length !== 1536 ||
+      input.queryVector.length !== input.dimensions ||
       !input.queryVector.every(Number.isFinite)
     ) {
       throw new Error(
@@ -405,7 +417,7 @@ export class VectorRepository {
 
             WHERE
               ce.embedding_model = ${input.model}
-              AND ce.dimensions = 1536
+              AND ce.dimensions = ${input.dimensions}
 
               AND d.tenant_id = ${input.tenantId}::uuid
 
@@ -443,13 +455,16 @@ export class VectorRepository {
   private validateRecord(
     record: ChunkEmbeddingRecord,
   ): void {
-    if (record.dimensions !== 1536) {
+    if (
+      !Number.isInteger(record.dimensions) ||
+      record.dimensions <= 0
+    ) {
       throw new Error(
         `Invalid embedding dimensions: ${record.dimensions}`,
       );
     }
 
-    if (record.vector.length !== 1536) {
+    if (record.vector.length !== record.dimensions) {
       throw new Error(
         `Invalid vector length: ${record.vector.length}`,
       );

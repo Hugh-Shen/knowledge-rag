@@ -92,21 +92,40 @@ function extractSegmentText(
     .join('\n\n');
 }
 
+export interface OpenAIGenerationProviderOptions {
+  apiKey: string;
+  model: string;
+
+  /**
+   * 可选的 OpenAI 兼容端点地址。
+   *
+   * 留空时使用官方地址，填写后即可指向兼容服务。
+   */
+  baseURL?: string;
+}
+
 export class OpenAIGenerationProvider
   implements GenerationProvider
 {
+  readonly model: string;
+
   private readonly modelClient: ChatOpenAI;
 
   private readonly generationChain;
 
   constructor(
-    apiKey: string,
-    readonly model: string,
+    options: OpenAIGenerationProviderOptions,
   ) {
-    this.modelClient = new ChatOpenAI({
-      apiKey,
+    this.model = options.model;
 
-      model: this.model,
+    this.modelClient = new ChatOpenAI({
+      apiKey: options.apiKey,
+
+      model: options.model,
+
+      ...(options.baseURL
+        ? { configuration: { baseURL: options.baseURL } }
+        : {}),
 
       temperature: 0,
 

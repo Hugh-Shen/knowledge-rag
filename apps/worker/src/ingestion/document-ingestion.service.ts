@@ -232,6 +232,8 @@ export class DocumentIngestionService {
       await this.vectorRepository.findExisting({
         model: this.embeddingProvider.model,
 
+        dimensions: this.embeddingProvider.dimensions,
+
         chunks: chunks.map((chunk) => ({
           chunkId: chunk.metadata.chunkId,
           contentSha256: chunk.contentSha256,
