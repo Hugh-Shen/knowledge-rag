@@ -53,6 +53,7 @@ export const AnyNull = runtime.AnyNull
 export const ModelName = {
   User: 'User',
   Tenant: 'Tenant',
+  TenantInvitation: 'TenantInvitation',
   TenantMembership: 'TenantMembership',
   KnowledgeBase: 'KnowledgeBase',
   KnowledgeBaseMembership: 'KnowledgeBaseMembership',
@@ -108,6 +109,18 @@ export const TenantScalarFieldEnum = {
 } as const
 
 export type TenantScalarFieldEnum = (typeof TenantScalarFieldEnum)[keyof typeof TenantScalarFieldEnum]
+
+
+export const TenantInvitationScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  code: 'code',
+  createdByUserId: 'createdByUserId',
+  expiresAt: 'expiresAt',
+  createdAt: 'createdAt'
+} as const
+
+export type TenantInvitationScalarFieldEnum = (typeof TenantInvitationScalarFieldEnum)[keyof typeof TenantInvitationScalarFieldEnum]
 
 
 export const TenantMembershipScalarFieldEnum = {

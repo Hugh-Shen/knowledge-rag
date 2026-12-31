@@ -32,6 +32,7 @@ enum TenantStatus {
 enum TenantRole {
   OWNER
   ADMIN
+  VIEWER
 
   @@map("tenant_role")
 }
@@ -89,6 +90,9 @@ model User {
 
   authSessions AuthSession[]
 
+  // 该用户生成的租户邀请码。
+  createdInvitations TenantInvitation[]
+
   @@map("users")
 }
 
@@ -114,7 +118,41 @@ model Tenant {
   // 一个租户可以有多个知识库。
   knowledgeBases KnowledgeBase[]
 
+  // 该租户下发放的邀请码。
+  invitations TenantInvitation[]
+
   @@map("tenants")
+}
+
+// ==============================
+// TenantInvitation
+// ==============================
+
+// 租户邀请码。
+// 新用户在注册时填写邀请码即可只读加入对应租户。
+model TenantInvitation {
+  id String @id @default(uuid()) @db.Uuid
+
+  tenantId String @map("tenant_id") @db.Uuid
+
+  // 邀请码明文。注册时由用户输入，必须全局唯一。
+  code String @unique @db.VarChar(64)
+
+  // 生成邀请码的用户，必须是该租户的 OWNER 或 ADMIN。
+  createdByUserId String @map("created_by_user_id") @db.Uuid
+
+  // 邀请码过期时间，过期后不能再用于注册。
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  createdBy User @relation(fields: [createdByUserId], references: [id], onDelete: Cascade)
+
+  // 支持按租户查询未过期邀请码。
+  @@index([tenantId, expiresAt], map: "tenant_invitations_tenant_expires_idx")
+  @@map("tenant_invitations")
 }
 
 // ==============================

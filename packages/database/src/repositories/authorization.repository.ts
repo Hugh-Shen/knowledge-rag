@@ -48,6 +48,41 @@ export class AuthorizationRepository {
   }
 
   /**
+   * 查询用户全部有效的租户成员关系。
+   *
+   * 用于会话、文档等接口的前置租户选择：
+   * 只返回 ACTIVE 的成员关系，且租户本身也是 ACTIVE。
+   */
+  findTenantMembershipsForUser(userId: string) {
+    return this.prisma.tenantMembership.findMany({
+      where: {
+        userId,
+        status: 'ACTIVE',
+
+        tenant: {
+          status: 'ACTIVE',
+        },
+      },
+
+      select: {
+        role: true,
+
+        tenant: {
+          select: {
+            id: true,
+            name: true,
+            slug: true,
+          },
+        },
+      },
+
+      orderBy: {
+        createdAt: 'asc',
+      },
+    });
+  }
+
+  /**
    * 查询指定租户下的知识库及当前用户的有效成员关系。
    *
    * tenantId 和 knowledgeBaseId 必须同时匹配，
@@ -153,6 +188,18 @@ export class AuthorizationRepository {
         id: true,
         tenantId: true,
         name: true,
+
+        memberships: {
+          where: {
+            tenantId,
+            userId,
+            status: 'ACTIVE',
+          },
+
+          select: {
+            role: true,
+          },
+        },
       },
 
       orderBy: {

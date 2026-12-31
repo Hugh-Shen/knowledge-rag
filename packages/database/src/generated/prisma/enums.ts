@@ -27,7 +27,8 @@ export type TenantStatus = (typeof TenantStatus)[keyof typeof TenantStatus]
 
 export const TenantRole = {
   OWNER: 'OWNER',
-  ADMIN: 'ADMIN'
+  ADMIN: 'ADMIN',
+  VIEWER: 'VIEWER'
 } as const
 
 export type TenantRole = (typeof TenantRole)[keyof typeof TenantRole]

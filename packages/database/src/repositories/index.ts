@@ -12,7 +12,16 @@ export {
   AuthRepository,
   CreateRegistrationRecord,
   CreateSessionRecord,
+  CreateInvitedRegistrationRecord,
 } from './auth.repository.js';
+
+export {
+  InvitationRepository,
+} from './invitation.repository.js';
+
+export type {
+  CreateInvitationRecord,
+} from './invitation.repository.js';
 
 export {
   AuthorizationRepository,

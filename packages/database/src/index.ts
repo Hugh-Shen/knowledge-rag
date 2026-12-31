@@ -32,6 +32,7 @@ export {
   DocumentIngestionRepository,
   VectorRepository,
   ContextRepository,
+  InvitationRepository,
 } from './repositories/index.js';
 
 export type {
@@ -43,6 +44,8 @@ export type {
   IndexingJobStatusValue,
   ContextChunkAnchor,
   AdjacentChunkRecord,
+  CreateInvitationRecord,
+  CreateInvitedRegistrationRecord,
 } from './repositories/index.js';
 
 export type {

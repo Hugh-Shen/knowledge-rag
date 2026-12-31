@@ -52,6 +52,11 @@ export type User = Prisma.UserModel
  */
 export type Tenant = Prisma.TenantModel
 /**
+ * Model TenantInvitation
+ * 
+ */
+export type TenantInvitation = Prisma.TenantInvitationModel
+/**
  * Model TenantMembership
  * 
  */

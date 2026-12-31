@@ -20,6 +20,18 @@ export interface CreateSessionRecord {
   sessionExpiresAt: Date;
 }
 
+export interface CreateInvitedRegistrationRecord {
+  email: string;
+  passwordHash: string;
+  displayName: string;
+
+  // 邀请码所属租户。
+  tenantId: string;
+
+  refreshTokenHash: string;
+  sessionExpiresAt: Date;
+}
+
 const userProfileSelect = {
   id: true,
   email: true,
@@ -86,6 +98,95 @@ export class AuthRepository {
           sessionId: session.id,
           tokenHash: input.refreshTokenHash,
           expiresAt: input.sessionExpiresAt,
+        },
+      });
+
+      return {
+        user,
+        tenant,
+        sessionId: session.id,
+      };
+    });
+  }
+
+  /**
+   * 原子创建：
+   * User + TenantMembership + KnowledgeBaseMembership + AuthSession + RefreshToken。
+   *
+   * 通过邀请码注册的用户只读加入已有租户：
+   * 租户角色为 VIEWER，
+   * 并为该租户下所有 ACTIVE 知识库授予 VIEWER 角色。
+   *
+   * 新用户不会再创建自己的租户。
+   */
+  async createInvitedRegistration(
+    input: CreateInvitedRegistrationRecord,
+  ) {
+    return this.prisma.$transaction(async (tx) => {
+      const user = await tx.user.create({
+        data: {
+          email: input.email,
+          passwordHash: input.passwordHash,
+          displayName: input.displayName,
+        },
+        select: userProfileSelect,
+      });
+
+      await tx.tenantMembership.create({
+        data: {
+          tenantId: input.tenantId,
+          userId: user.id,
+          role: 'VIEWER',
+          status: 'ACTIVE',
+        },
+      });
+
+      // 只读成员需要显式的知识库成员关系才能访问知识库。
+      const knowledgeBases = await tx.knowledgeBase.findMany({
+        where: {
+          tenantId: input.tenantId,
+          status: 'ACTIVE',
+        },
+        select: {
+          id: true,
+        },
+      });
+
+      if (knowledgeBases.length > 0) {
+        await tx.knowledgeBaseMembership.createMany({
+          data: knowledgeBases.map((knowledgeBase) => ({
+            knowledgeBaseId: knowledgeBase.id,
+            tenantId: input.tenantId,
+            userId: user.id,
+            role: 'VIEWER',
+            status: 'ACTIVE',
+          })),
+        });
+      }
+
+      const session = await tx.authSession.create({
+        data: {
+          userId: user.id,
+          expiresAt: input.sessionExpiresAt,
+        },
+      });
+
+      await tx.refreshToken.create({
+        data: {
+          sessionId: session.id,
+          tokenHash: input.refreshTokenHash,
+          expiresAt: input.sessionExpiresAt,
+        },
+      });
+
+      const tenant = await tx.tenant.findUniqueOrThrow({
+        where: {
+          id: input.tenantId,
+        },
+        select: {
+          id: true,
+          name: true,
+          slug: true,
         },
       });
 

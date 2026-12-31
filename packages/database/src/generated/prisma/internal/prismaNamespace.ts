@@ -399,6 +399,7 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 export const ModelName = {
   User: 'User',
   Tenant: 'Tenant',
+  TenantInvitation: 'TenantInvitation',
   TenantMembership: 'TenantMembership',
   KnowledgeBase: 'KnowledgeBase',
   KnowledgeBaseMembership: 'KnowledgeBaseMembership',
@@ -426,7 +427,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "tenant" | "tenantMembership" | "knowledgeBase" | "knowledgeBaseMembership" | "document" | "documentVersion" | "chunk" | "indexingJob" | "conversation" | "message" | "generationRun" | "authSession" | "refreshToken"
+    modelProps: "user" | "tenant" | "tenantInvitation" | "tenantMembership" | "knowledgeBase" | "knowledgeBaseMembership" | "document" | "documentVersion" | "chunk" | "indexingJob" | "conversation" | "message" | "generationRun" | "authSession" | "refreshToken"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -575,6 +576,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.TenantCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.TenantCountAggregateOutputType> | number
+        }
+      }
+    }
+    TenantInvitation: {
+      payload: Prisma.$TenantInvitationPayload<ExtArgs>
+      fields: Prisma.TenantInvitationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.TenantInvitationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TenantInvitationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.TenantInvitationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TenantInvitationPayload>
+        }
+        findFirst: {
+          args: Prisma.TenantInvitationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TenantInvitationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.TenantInvitationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TenantInvitationPayload>
+        }
+        findMany: {
+          args: Prisma.TenantInvitationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TenantInvitationPayload>[]
+        }
+        create: {
+          args: Prisma.TenantInvitationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TenantInvitationPayload>
+        }
+        createMany: {
+          args: Prisma.TenantInvitationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.TenantInvitationCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TenantInvitationPayload>[]
+        }
+        delete: {
+          args: Prisma.TenantInvitationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TenantInvitationPayload>
+        }
+        update: {
+          args: Prisma.TenantInvitationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TenantInvitationPayload>
+        }
+        deleteMany: {
+          args: Prisma.TenantInvitationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.TenantInvitationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.TenantInvitationUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TenantInvitationPayload>[]
+        }
+        upsert: {
+          args: Prisma.TenantInvitationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$TenantInvitationPayload>
+        }
+        aggregate: {
+          args: Prisma.TenantInvitationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateTenantInvitation>
+        }
+        groupBy: {
+          args: Prisma.TenantInvitationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TenantInvitationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.TenantInvitationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.TenantInvitationCountAggregateOutputType> | number
         }
       }
     }
@@ -1532,6 +1607,18 @@ export const TenantScalarFieldEnum = {
 export type TenantScalarFieldEnum = (typeof TenantScalarFieldEnum)[keyof typeof TenantScalarFieldEnum]
 
 
+export const TenantInvitationScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  code: 'code',
+  createdByUserId: 'createdByUserId',
+  expiresAt: 'expiresAt',
+  createdAt: 'createdAt'
+} as const
+
+export type TenantInvitationScalarFieldEnum = (typeof TenantInvitationScalarFieldEnum)[keyof typeof TenantInvitationScalarFieldEnum]
+
+
 export const TenantMembershipScalarFieldEnum = {
   tenantId: 'tenantId',
   userId: 'userId',
@@ -2198,6 +2285,7 @@ export type PrismaClientOptions = PrismaClientOptionsWithAccelerateUrl | PrismaC
 export type GlobalOmitConfig = {
   user?: Prisma.UserOmit
   tenant?: Prisma.TenantOmit
+  tenantInvitation?: Prisma.TenantInvitationOmit
   tenantMembership?: Prisma.TenantMembershipOmit
   knowledgeBase?: Prisma.KnowledgeBaseOmit
   knowledgeBaseMembership?: Prisma.KnowledgeBaseMembershipOmit
