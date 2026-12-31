@@ -1,6 +1,10 @@
 import { z } from 'zod';
 
 import {
+  AI_PROVIDER_NAMES,
+} from '@knowledge-rag/ai';
+
+import {
   commonEnvSchema,
   databaseEnvSchema,
   redisEnvSchema,
@@ -18,22 +22,69 @@ export const apiEnvSchema = commonEnvSchema
       .max(65535)
       .default(3000),
 
-    OPENAI_API_KEY: z.string().min(1),
+    AI_PROVIDER: z
+      .enum(AI_PROVIDER_NAMES)
+      .default('openai'),
 
-    OPENAI_EMBEDDING_MODEL: z
+    /**
+     * 生成与重排使用 DeepSeek（OpenAI 兼容协议）。
+     *
+     * 重排与生成共用同一组 DeepSeek 凭据，
+     * 仅模型名可以单独配置。
+     */
+    DS_API_KEY: z.string().min(1),
+
+    GENERATION_BASE_URL: z
+      .string()
+      .url()
+      .default('https://api.deepseek.com'),
+
+    GENERATION_MODEL: z
       .string()
       .min(1)
-      .default('text-embedding-3-small'),
+      .default('deepseek-flash'),
 
-    OPENAI_RERANK_MODEL: z
+    RERANK_MODEL: z
       .string()
       .min(1)
-      .default('gpt-4o-mini'),
+      .default('deepseek-flash'),
 
-    OPENAI_GENERATION_MODEL: z
+    /**
+     * 向量化使用 SiliconFlow（OpenAI 兼容协议）。
+     */
+    QWEN_API_KEY: z.string().min(1),
+
+    EMBEDDING_BASE_URL: z
+      .string()
+      .url()
+      .default('https://api.siliconflow.cn/v1'),
+
+    EMBEDDING_MODEL: z
       .string()
       .min(1)
-      .default('gpt-4.1-mini'),
+      .default('BAAI/bge-m3'),
+
+    /**
+     * 向量维度，必须与数据库 vector 列声明的维度一致。
+     */
+    EMBEDDING_DIMENSIONS: z
+      .coerce
+      .number()
+      .int()
+      .positive()
+      .default(1024),
+
+    /**
+     * 是否向 Embedding 接口传递 dimensions 参数。
+     *
+     * OpenAI 的 text-embedding-3 系列可裁剪输出维度，需要该参数；
+     * SiliconFlow 的 BAAI/bge-m3 只输出原生 1024 维，
+     * 传入 dimensions 会返回 400，因此默认关闭。
+     */
+    EMBEDDING_SEND_DIMENSIONS: z
+      .enum(['true', 'false'])
+      .default('false')
+      .transform((value) => value === 'true'),
 
     RAG_CONTEXT_TOKEN_BUDGET: z
       .coerce

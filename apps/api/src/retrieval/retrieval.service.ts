@@ -305,6 +305,8 @@ export class RetrievalService {
 
         model: this.embeddingProvider.model,
 
+        dimensions: this.embeddingProvider.dimensions,
+
         queryVector,
 
         limit: VECTOR_CANDIDATE_LIMIT,

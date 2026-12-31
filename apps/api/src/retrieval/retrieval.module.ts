@@ -7,8 +7,12 @@ import {
 } from '@nestjs/config';
 
 import {
-  OpenAIEmbeddingProvider,
-  OpenAIRelevanceScorer,
+  createEmbeddingProvider,
+  createRelevanceScorer,
+} from '@knowledge-rag/ai';
+
+import type {
+  AiProviderName,
 } from '@knowledge-rag/ai';
 
 import {
@@ -60,14 +64,34 @@ import {
       useFactory: (
         configService: ConfigService,
       ) => {
-        return new OpenAIEmbeddingProvider(
-          configService.getOrThrow<string>(
-            'OPENAI_API_KEY',
+        return createEmbeddingProvider(
+          configService.getOrThrow<AiProviderName>(
+            'AI_PROVIDER',
           ),
 
-          configService.getOrThrow<string>(
-            'OPENAI_EMBEDDING_MODEL',
-          ),
+          {
+            apiKey: configService.getOrThrow<string>(
+              'QWEN_API_KEY',
+            ),
+
+            baseURL: configService.getOrThrow<string>(
+              'EMBEDDING_BASE_URL',
+            ),
+
+            model: configService.getOrThrow<string>(
+              'EMBEDDING_MODEL',
+            ),
+
+            dimensions:
+              configService.getOrThrow<number>(
+                'EMBEDDING_DIMENSIONS',
+              ),
+
+            sendDimensions:
+              configService.getOrThrow<boolean>(
+                'EMBEDDING_SEND_DIMENSIONS',
+              ),
+          },
         );
       },
     },
@@ -80,14 +104,24 @@ import {
       useFactory: (
         configService: ConfigService,
       ) => {
-        return new OpenAIRelevanceScorer(
-          configService.getOrThrow<string>(
-            'OPENAI_API_KEY',
+        return createRelevanceScorer(
+          configService.getOrThrow<AiProviderName>(
+            'AI_PROVIDER',
           ),
 
-          configService.getOrThrow<string>(
-            'OPENAI_RERANK_MODEL',
-          ),
+          {
+            apiKey: configService.getOrThrow<string>(
+              'DS_API_KEY',
+            ),
+
+            baseURL: configService.getOrThrow<string>(
+              'GENERATION_BASE_URL',
+            ),
+
+            model: configService.getOrThrow<string>(
+              'RERANK_MODEL',
+            ),
+          },
         );
       },
     },

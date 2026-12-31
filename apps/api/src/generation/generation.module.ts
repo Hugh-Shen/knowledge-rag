@@ -7,7 +7,11 @@ import {
 } from '@nestjs/config';
 
 import {
-  OpenAIGenerationProvider,
+  createGenerationProvider,
+} from '@knowledge-rag/ai';
+
+import type {
+  AiProviderName,
 } from '@knowledge-rag/ai';
 
 import {
@@ -50,14 +54,24 @@ import {
       useFactory: (
         configService: ConfigService,
       ) => {
-        return new OpenAIGenerationProvider(
-          configService.getOrThrow<string>(
-            'OPENAI_API_KEY',
+        return createGenerationProvider(
+          configService.getOrThrow<AiProviderName>(
+            'AI_PROVIDER',
           ),
 
-          configService.getOrThrow<string>(
-            'OPENAI_GENERATION_MODEL',
-          ),
+          {
+            apiKey: configService.getOrThrow<string>(
+              'DS_API_KEY',
+            ),
+
+            baseURL: configService.getOrThrow<string>(
+              'GENERATION_BASE_URL',
+            ),
+
+            model: configService.getOrThrow<string>(
+              'GENERATION_MODEL',
+            ),
+          },
         );
       },
     },
