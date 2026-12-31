@@ -336,6 +336,7 @@ export class ConversationRepository {
     structuredContent: Record<string, unknown>;
     evidenceSnapshot: Record<string, unknown>;
     latencyMs: number;
+    tokenUsage?: Record<string, unknown>;
   }) {
     return this.prisma.$transaction(async (tx) => {
       const now = new Date();
@@ -360,10 +361,15 @@ export class ConversationRepository {
 
         data: {
           status: 'COMPLETED',
-          evidenceSnapshot:
-            input.evidenceSnapshot as Prisma.InputJsonValue,
+          evidenceSnapshot: input.evidenceSnapshot as Prisma.InputJsonValue,
           latencyMs: input.latencyMs,
           completedAt: now,
+          ...(input.tokenUsage
+            ? {
+                tokenUsage:
+                  input.tokenUsage as Prisma.InputJsonValue,
+              }
+            : {}),
         },
       });
 
@@ -413,6 +419,26 @@ export class ConversationRepository {
         assistantMessage,
         generationRun,
       };
+    });
+  }
+
+  /**
+   * 模型开始向客户端输出内容时，
+   * 将 Assistant Message 标记为 STREAMING。
+   *
+   * GenerationRun 在创建问答记录时已经进入 RUNNING。
+   */
+  markAssistantStreaming(input: {
+    assistantMessageId: string;
+  }) {
+    return this.prisma.message.update({
+      where: {
+        id: input.assistantMessageId,
+      },
+    
+      data: {
+        status: 'STREAMING',
+      },
     });
   }
 }

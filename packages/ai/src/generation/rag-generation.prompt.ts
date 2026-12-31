@@ -73,17 +73,17 @@ const SYSTEM_INSTRUCTION = `
 - 提供一个清晰、具体的澄清问题。
 - 不要猜测用户的身份、角色或适用条件。
 
-# 7. Output
+# 7. Output Rules
 
-严格按照结构化输出 Schema 返回。
+按照模型调用提供的结构化输出 Schema 返回结果。
 
-不得输出 Schema 之外的字段。
+必须遵守 Schema 中定义的字段和类型。
 
-每个回答段落必须独立提供 Evidence ID。
+每个事实性回答段落必须提供 Evidence ID。
 
-uncertainties 用于表达无法确定的事实和原因。
+Evidence ID 必须属于当前 Evidence Context。
 
-没有必要澄清时 clarificationQuestion 必须为 null。
+不要生成 Schema 之外的其他业务字段。
 `;
 
 /**

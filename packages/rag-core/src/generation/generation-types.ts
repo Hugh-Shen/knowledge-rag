@@ -32,6 +32,51 @@ export interface GenerationModelInput {
 }
 
 /**
+ * 使用 type 而非 interface：
+ * type 别名会获得隐式索引签名，可直接赋给 Record<string, unknown>，
+ * 便于在持久化层边界承接（interface 不会获得隐式索引签名）。
+ */
+export type GenerationTokenUsage = {
+  inputTokens: number;
+  outputTokens: number;
+  totalTokens: number;
+};
+
+/**
+ * 模型供应商的流式事件。
+ *
+ * delta 是尚未经过领域校验的展示文本。
+ * completed 才携带模型完整输出，供领域层校验。
+ */
+export type GenerationProviderStreamEvent =
+  | {
+      type: 'delta';
+      delta: string;
+    }
+  | {
+      type: 'completed';
+      output: unknown;
+      tokenUsage?: GenerationTokenUsage;
+    };
+
+/**
+ * GenerationService 对上层暴露的流式事件。
+ *
+ * 与 Provider 不同，这里的 completed 已经通过：
+ * - Generation Validation
+ * - Citation Mapping
+ */
+export type GenerationStreamEvent =
+  | {
+      type: 'delta';
+      delta: string;
+    }
+  | {
+      type: 'completed';
+      result: GenerationExecutionResult;
+    };
+
+/**
  * 模型供应商抽象。
  *
  * 返回 unknown 是有意设计：
@@ -43,6 +88,10 @@ export interface GenerationProvider {
   generate(
     input: GenerationModelInput,
   ): Promise<unknown>;
+
+  stream(
+    input: GenerationModelInput,
+  ): AsyncGenerator<GenerationProviderStreamEvent>;
 }
 
 export interface GenerationCitation {
@@ -74,6 +123,8 @@ export interface GenerationExecutionResult {
   promptVersion: string;
 
   generatedAt: Date;
+
+  tokenUsage?: GenerationTokenUsage;
 
   context: {
     evidenceCount: number;

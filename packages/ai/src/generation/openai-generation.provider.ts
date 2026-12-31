@@ -1,7 +1,10 @@
-
 import {
   ChatOpenAI,
 } from '@langchain/openai';
+
+import {
+  JsonOutputParser,
+} from '@langchain/core/output_parsers';
 
 import {
   z,
@@ -10,6 +13,8 @@ import {
 import type {
   GenerationModelInput,
   GenerationProvider,
+  GenerationProviderStreamEvent,
+  GenerationTokenUsage,
 } from '@knowledge-rag/rag-core';
 
 import {
@@ -17,35 +22,75 @@ import {
 } from './rag-generation.prompt.js';
 
 /**
- * 模型输出 Schema。
+ * 模型最终输出 Schema。
  *
- * 注意：这只是模型输出的第一层结构约束。
- * 真正的业务校验仍然由 rag-core 完成。
+ * 非流式路径由 withStructuredOutput 约束；
+ * 流式路径由 JsonOutputParser 逐步解析，
+ * 最终再由该 Zod Schema 校验完整对象。
  */
-const GenerationOutputSchema = z.object({
-  status: z.enum([
-    'answered',
-    'insufficient_evidence',
-    'conflicting_evidence',
-    'clarification_required',
-  ]),
+const GenerationOutputSchema = z
+  .object({
+    status: z.enum([
+      'answered',
+      'insufficient_evidence',
+      'conflicting_evidence',
+      'clarification_required',
+    ]),
 
-  segments: z.array(
-    z.object({
-      content: z.string(),
+    segments: z.array(
+      z.object({
+        content: z.string(),
 
-      evidenceIds: z.array(
-        z.string(),
-      ),
-    }),
-  ),
+        evidenceIds: z.array(
+          z.string(),
+        ),
+      }),
+    ),
 
-  uncertainties: z.array(
-    z.string(),
-  ),
+    uncertainties: z.array(
+      z.string(),
+    ),
 
-  clarificationQuestion: z.string().nullable(),
-});
+    clarificationQuestion: z.string().nullable(),
+  })
+  .strict();
+
+function isRecord(
+  value: unknown,
+): value is Record<string, unknown> {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    !Array.isArray(value)
+  );
+}
+
+/**
+ * 从 JsonOutputParser 产生的部分对象中提取回答文本。
+ *
+ * 这里不提取 Evidence ID，也不把部分 JSON 发给前端。
+ * Evidence ID 要等完整结果到达后再进行业务校验。
+ */
+function extractSegmentText(
+  value: unknown,
+): string {
+  if (!isRecord(value) || !Array.isArray(value.segments)) {
+    return '';
+  }
+
+  return value.segments
+    .map((segment) => {
+      if (!isRecord(segment)) {
+        return '';
+      }
+
+      return typeof segment.content === 'string'
+        ? segment.content
+        : '';
+    })
+    .filter((content) => content.length > 0)
+    .join('\n\n');
+}
 
 export class OpenAIGenerationProvider
   implements GenerationProvider
@@ -73,45 +118,78 @@ export class OpenAIGenerationProvider
     });
 
     /**
-     * 将普通 Chat Model 包装成结构化输出模型。
-     *
-     * 使用 jsonSchema 模式，要求模型按照 JSON Schema 返回。
+     * 非流式路径仍然使用严格结构化输出。
      */
-    const structuredModel =
-      this.modelClient.withStructuredOutput(
-        GenerationOutputSchema,
-        {
-          name: 'rag_generation_result',
+    const structuredModel = this.modelClient.withStructuredOutput(
+      GenerationOutputSchema,
+      {
+        name: 'rag_generation_result',    
+        method: 'functionCalling',    
+        strict: true,
+      },
+    );    
 
-          method: 'jsonSchema',
-
-          strict: true,
-        },
-      );
-
-    /**
-     * Prompt -> Structured Model
-     *
-     * 这里建立的是模型执行链，
-     * 不包含数据库、权限或会话逻辑。
-     */
-    this.generationChain =
-      ragGenerationPrompt.pipe(
-        structuredModel,
-      );
+    this.generationChain = ragGenerationPrompt.pipe(structuredModel);
   }
 
   async generate(
     input: GenerationModelInput,
   ): Promise<unknown> {
-    const result =
-      await this.generationChain.invoke({
-        query: input.query,
+    return this.generationChain.invoke({
+      query: input.query,
 
-        evidenceContext:
-          input.evidenceContext,
-      });
+      evidenceContext:
+        input.evidenceContext,
+    });
+  }
 
-    return result;
+  /**
+   * 流式生成。
+   */
+  async *stream(
+    input: GenerationModelInput,
+  ): AsyncGenerator<GenerationProviderStreamEvent> {
+    const stream = await this.generationChain.stream({
+      query: input.query,
+      evidenceContext: input.evidenceContext,
+    });
+  
+    let finalOutput: unknown;
+    let emittedText = '';
+  
+    for await (const partial of stream) {
+      finalOutput = partial;
+    
+      const currentText = extractSegmentText(partial);
+    
+      if (!currentText.startsWith(emittedText)) {
+        throw new Error(
+          'Generation stream returned non-monotonic content',
+        );
+      }
+    
+      const delta = currentText.slice(
+        emittedText.length,
+      );
+    
+      if (delta.length > 0) {
+        emittedText = currentText;
+      
+        yield {
+          type: 'delta',
+          delta,
+        };
+      }
+    }
+  
+    // 最终输出仍然必须经过完整 Schema 校验。
+    const output = GenerationOutputSchema.parse(
+      finalOutput,
+    );
+  
+    yield {
+      type: 'completed',
+      output,
+    };
   }
 }

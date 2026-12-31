@@ -19,6 +19,22 @@ import {
   RAG_GENERATION_PROMPT_VERSION,
 } from '@knowledge-rag/ai';
 
+import type {
+  GenerationExecutionResult,
+} from '@knowledge-rag/rag-core';
+
+import type {
+  ConversationStreamEvent,
+} from './conversation-stream.types.js';
+
+type ExistingSubmission = NonNullable<
+  Awaited<
+    ReturnType<
+      ConversationRepository['findIdempotentSubmission']
+    >
+  >
+>;
+
 @Injectable()
 export class ConversationService {
   constructor(
@@ -305,6 +321,352 @@ export class ConversationService {
       });
 
       throw error;
+    }
+  }
+
+  /**
+   * 处理已经存在的幂等请求。
+   *
+   * 注意：
+   * 第一版可以恢复已经持久化的最终结果，
+   * 但不会订阅另一个请求正在运行的内存流。
+   */
+  private async *replayExisting(
+    existing: ExistingSubmission,
+  ): AsyncGenerator<ConversationStreamEvent> {
+    const generationRun =
+      existing.generationRunsAsUser[0];
+  
+    if (!generationRun) {
+      yield {
+        event: 'generation.error',
+      
+        data: {
+          conversationId: existing.conversationId,
+          userMessageId: existing.id,
+          assistantMessageId: '',
+          generationRunId: '',
+          code: 'GENERATION_RECORD_NOT_FOUND',
+          message: '未找到该请求对应的生成记录。',
+          replayed: true,
+        },
+      };
+    
+      return;
+    }
+  
+    const assistantMessage =
+      generationRun.assistantMessage;
+  
+    if (assistantMessage.status === 'COMPLETED') {
+      yield {
+        event: 'answer.completed',
+      
+        data: {
+          conversationId: existing.conversationId,
+          userMessage: existing,
+          assistantMessage,
+          generationRun,
+          result: assistantMessage.structuredContent,
+          replayed: true,
+        },
+      };
+    
+      return;
+    }
+  
+    if (
+      assistantMessage.status === 'FAILED' ||
+      generationRun.status === 'FAILED' ||
+      assistantMessage.status === 'INTERRUPTED' ||
+      generationRun.status === 'INTERRUPTED'
+    ) {
+      yield {
+        event: 'generation.error',
+      
+        data: {
+          conversationId: existing.conversationId,
+          userMessageId: existing.id,
+          assistantMessageId: assistantMessage.id,
+          generationRunId: generationRun.id,
+          code: 'GENERATION_NOT_COMPLETED',
+          message: '该请求已经结束，但没有生成成功的回答。',
+          replayed: true,
+        },
+      };
+    
+      return;
+    }
+  
+    /**
+     * 请求已经被接收且仍在执行。
+     *
+     * 当前版本不支持连接到另一个请求的实时流，
+     * 所以这里仅返回其持久化状态。
+     */
+    yield {
+      event: 'generation.started',
+    
+      data: {
+        conversationId: existing.conversationId,
+        userMessageId: existing.id,
+        assistantMessageId: assistantMessage.id,
+        generationRunId: generationRun.id,
+        replayed: true,
+        status: assistantMessage.status,
+      },
+    };
+  }
+  
+  /**
+   * 流式发送消息。
+   *
+   * 业务顺序：
+   * 1. 检查幂等请求。
+   * 2. 创建 User / Assistant / GenerationRun。
+   * 3. Assistant Message -> STREAMING。
+   * 4. 发送 generation.started。
+   * 5. 消费 GenerationService 的增量事件。
+   * 6. 持久化完整结果。
+   * 7. 发送 answer.completed。
+   */
+  async *streamMessage(input: {
+    conversationId: string;
+    tenant: TenantContext;
+    userId: string;
+    content: string;
+    idempotencyKey: string;
+    asOf?: Date;
+  }): AsyncGenerator<ConversationStreamEvent> {
+    /**
+     * 1. 普通重复请求。
+     */
+    const existing =
+      await this.conversationRepository
+        .findIdempotentSubmission({
+          conversationId: input.conversationId,
+          idempotencyKey: input.idempotencyKey,
+        });
+      
+    if (existing) {
+      yield* this.replayExisting(existing);
+      return;
+    }
+  
+    /**
+     * 2. 原子创建业务记录。
+     *
+     * GenerationRun 在数据库中创建为 RUNNING。
+     */
+    let bundle: Awaited<
+      ReturnType<
+        ConversationRepository['createGenerationBundle']
+      >
+    >;
+  
+    try {
+      bundle =
+        await this.conversationRepository
+          .createGenerationBundle({
+            conversationId: input.conversationId,
+            tenantId: input.tenant.tenantId,
+            userId: input.userId,
+            content: input.content,
+            idempotencyKey: input.idempotencyKey,
+            model: this.generationService.model,
+            promptVersion: RAG_GENERATION_PROMPT_VERSION,
+          });
+    } catch (error) {
+      /**
+       * 处理两个相同幂等请求并发到达的情况。
+       *
+       * 如果唯一约束冲突后能查询到已经存在的消息，
+       * 说明这是同一个业务请求的重复提交。
+       */
+      const duplicate =
+        await this.conversationRepository
+          .findIdempotentSubmission({
+            conversationId: input.conversationId,
+            idempotencyKey: input.idempotencyKey,
+          });
+        
+      if (duplicate) {
+        yield* this.replayExisting(duplicate);
+        return;
+      }
+    
+      throw error;
+    }
+  
+    /**
+     * 3. Assistant Message 进入 STREAMING。
+     */
+    await this.conversationRepository
+      .markAssistantStreaming({
+        assistantMessageId:
+          bundle.assistantMessage.id,
+      });
+    
+    /**
+     * 4. 告诉前端本次生成已经开始。
+     */
+    yield {
+      event: 'generation.started',
+    
+      data: {
+        conversationId: input.conversationId,
+        userMessageId: bundle.userMessage.id,
+        assistantMessageId: bundle.assistantMessage.id,
+        generationRunId: bundle.generationRun.id,
+        model: this.generationService.model,
+        promptVersion: RAG_GENERATION_PROMPT_VERSION,
+      },
+    };
+  
+    const startedAt = Date.now();
+  
+    try {
+      /**
+       * 5. 消费 GenerationService 的流式事件。
+       */
+      let result: GenerationExecutionResult | undefined;
+    
+      for await (
+        const event of this.generationService.generateStream({
+          query: input.content,
+          userId: input.userId,
+          tenant: input.tenant,
+          ...(input.asOf ? { asOf: input.asOf } : {}),
+        })
+      ) {
+        if (event.type === 'delta') {
+          yield {
+            event: 'answer.delta',
+          
+            data: {
+              assistantMessageId:
+                bundle.assistantMessage.id,
+            
+              delta: event.delta,
+            },
+          };
+        
+          continue;
+        }
+      
+        result = event.result;
+      }
+    
+      if (!result) {
+        throw new Error(
+          'Generation stream completed without a final result',
+        );
+      }
+    
+      /**
+       * 6. 保存最终结构化答案。
+       *
+       * 前端展示的普通文本是 segments.content 的拼接，
+       * structuredContent 保存完整答案和引用数据。
+       */
+      const content = result.answer.segments
+        .map((segment) => segment.content)
+        .join('\n\n');
+    
+      const structuredContent = {
+        answer: result.answer,
+        citations: result.citations,
+        model: result.model,
+        promptVersion: result.promptVersion,
+        generatedAt: result.generatedAt.toISOString(),
+      
+        tokenUsage: result.tokenUsage ?? null,
+      
+        context: {
+          evidenceCount: result.context.evidenceCount,
+          usedTokens: result.context.usedTokens,
+          maxTokens: result.context.maxTokens,
+          asOf: result.context.asOf.toISOString(),
+        },
+      };
+    
+      const persisted =
+        await this.conversationRepository
+          .completeGeneration({
+            assistantMessageId:
+              bundle.assistantMessage.id,
+          
+            generationRunId:
+              bundle.generationRun.id,
+          
+            content,
+          
+            structuredContent,
+          
+            evidenceSnapshot: {
+              citations: result.citations,
+              answerStatus: result.answer.status,
+              evidenceCount: result.context.evidenceCount,
+              asOf: result.context.asOf.toISOString(),
+            },
+          
+            ...(result.tokenUsage
+              ? {
+                  tokenUsage: result.tokenUsage,
+                }
+              : {}),
+              
+            latencyMs: Date.now() - startedAt,
+          });
+        
+      /**
+       * 7. 只有持久化成功后才能发送 completed。
+       */
+      yield {
+        event: 'answer.completed',
+      
+        data: {
+          conversationId: input.conversationId,
+          userMessage: bundle.userMessage,
+          assistantMessage: persisted.assistantMessage,
+          generationRun: persisted.generationRun,
+          result,
+          replayed: false,
+        },
+      };
+    } catch {
+      /**
+       * 生成、解析、Evidence 校验或引用映射失败，
+       * 都应留下明确的失败状态。
+       */
+      await this.conversationRepository
+        .failGeneration({
+          assistantMessageId:
+            bundle.assistantMessage.id,
+        
+          generationRunId:
+            bundle.generationRun.id,
+        
+          error: {
+            code: 'GENERATION_FAILED',
+            message: 'The generation process failed.',
+          },
+        
+          latencyMs: Date.now() - startedAt,
+        });
+      
+      yield {
+        event: 'generation.error',
+      
+        data: {
+          conversationId: input.conversationId,
+          userMessageId: bundle.userMessage.id,
+          assistantMessageId: bundle.assistantMessage.id,
+          generationRunId: bundle.generationRun.id,
+          code: 'GENERATION_FAILED',
+          message: '回答生成失败，请重试。',
+        },
+      };
     }
   }
 }
