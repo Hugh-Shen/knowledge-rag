@@ -47,6 +47,10 @@ export class GenerationService {
       GenerationProvider,
   ) {}
 
+  get model(): string {
+    return this.generationProvider.model;
+  }
+
   async generate(input: {
     query: string;
     userId: string;

@@ -45,6 +45,10 @@ import {
   GenerationModule,
 } from './generation/generation.module.js';
 
+import {
+  ConversationModule,
+} from './conversations/conversation.module.js';
+
 @Module({
   imports: [
     AppConfigModule,
@@ -65,6 +69,7 @@ import {
     DocumentsModule,
     RetrievalModule,
     GenerationModule,
+    ConversationModule,
   ],
 
   controllers: [

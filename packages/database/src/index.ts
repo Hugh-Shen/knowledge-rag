@@ -49,3 +49,9 @@ export type {
   VectorSearchCandidate,
   VectorSearchInput,
 } from './repositories/vector.repository.js';
+
+export type {
+  MessageRole,
+  MessageStatus,
+  GenerationRunStatus,
+} from './generated/prisma/enums.js';
