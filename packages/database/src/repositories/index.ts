@@ -24,6 +24,24 @@ export type {
 } from './invitation.repository.js';
 
 export {
+  KnowledgeBaseRepository,
+} from './knowledge-base.repository.js';
+
+export type {
+  CreateKnowledgeBaseRecord,
+  AddKnowledgeBaseMemberRecord,
+  KnowledgeBaseMemberRecord,
+} from './knowledge-base.repository.js';
+
+export {
+  TenantMemberRepository,
+} from './tenant-member.repository.js';
+
+export type {
+  TenantMemberRecord,
+} from './tenant-member.repository.js';
+
+export {
   AuthorizationRepository,
 } from './authorization.repository.js';
 

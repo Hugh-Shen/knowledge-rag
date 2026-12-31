@@ -33,6 +33,8 @@ export {
   VectorRepository,
   ContextRepository,
   InvitationRepository,
+  KnowledgeBaseRepository,
+  TenantMemberRepository,
 } from './repositories/index.js';
 
 export type {
@@ -46,6 +48,10 @@ export type {
   AdjacentChunkRecord,
   CreateInvitationRecord,
   CreateInvitedRegistrationRecord,
+  CreateKnowledgeBaseRecord,
+  AddKnowledgeBaseMemberRecord,
+  KnowledgeBaseMemberRecord,
+  TenantMemberRecord,
 } from './repositories/index.js';
 
 export type {

@@ -18,6 +18,8 @@ import { DocumentIngestionRepository } from './repositories/document-ingestion.r
 import { VectorRepository } from './repositories/vector.repository.js';
 import { ContextRepository } from './repositories/context.repository.js';
 import { InvitationRepository } from './repositories/invitation.repository.js';
+import { KnowledgeBaseRepository } from './repositories/knowledge-base.repository.js';
+import { TenantMemberRepository } from './repositories/tenant-member.repository.js';
 
 /**
  * DatabaseModule 的异步注册配置。
@@ -68,6 +70,8 @@ export class DatabaseModule {
         VectorRepository,
         ContextRepository,
         InvitationRepository,
+        KnowledgeBaseRepository,
+        TenantMemberRepository,
       ],
 
       exports: [
@@ -80,6 +84,8 @@ export class DatabaseModule {
         VectorRepository,
         ContextRepository,
         InvitationRepository,
+        KnowledgeBaseRepository,
+        TenantMemberRepository,
       ],
     };
   }

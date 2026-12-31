@@ -1,6 +1,7 @@
 
 import { Injectable } from '@nestjs/common';
 
+import type { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../prisma.service.js';
 
 /**
@@ -156,8 +157,13 @@ export class AuthorizationRepository {
   /**
    * 查询当前用户在指定租户下可以访问的 ACTIVE 知识库。
    *
-   * 租户 OWNER / ADMIN 可以访问该租户下所有 ACTIVE 知识库。
-   * 普通成员必须拥有有效的 KnowledgeBaseMembership。
+   * capability = 'read'：
+   * 租户 OWNER / ADMIN 可以访问该租户下所有 ACTIVE 知识库，
+   * 普通成员必须拥有任意有效的 KnowledgeBaseMembership。
+   *
+   * capability = 'write'：
+   * 普通成员的知识库角色必须是 ADMIN 或 EDITOR，
+   * 只有 VIEWER 角色的知识库不会返回。
    *
    * tenantId 和 userId 必须来自已经验证的服务端上下文。
    */
@@ -165,7 +171,23 @@ export class AuthorizationRepository {
     tenantId: string,
     userId: string,
     isTenantAdmin: boolean,
+    capability: 'read' | 'write' = 'read',
   ) {
+    const membershipWhere: Prisma.KnowledgeBaseMembershipWhereInput =
+      {
+        tenantId,
+        userId,
+        status: 'ACTIVE',
+      };
+
+    // 写入场景下只有 ADMIN / EDITOR 成员关系通过，
+    // 只读成员（VIEWER）的知识库不会出现在结果中。
+    if (capability === 'write') {
+      membershipWhere.role = {
+        in: ['ADMIN', 'EDITOR'],
+      };
+    }
+
     return this.prisma.knowledgeBase.findMany({
       where: {
         tenantId,
@@ -175,11 +197,7 @@ export class AuthorizationRepository {
           ? {}
           : {
               memberships: {
-                some: {
-                  tenantId,
-                  userId,
-                  status: 'ACTIVE',
-                },
+                some: membershipWhere,
               },
             }),
       },
@@ -188,6 +206,7 @@ export class AuthorizationRepository {
         id: true,
         tenantId: true,
         name: true,
+        description: true,
 
         memberships: {
           where: {
