@@ -49,6 +49,14 @@ import {
   ConversationModule,
 } from './conversations/conversation.module.js';
 
+import {
+  TenantsModule,
+} from './tenants/tenants.module.js';
+
+import {
+  KnowledgeBasesModule,
+} from './knowledge-bases/knowledge-bases.module.js';
+
 @Module({
   imports: [
     AppConfigModule,
@@ -70,6 +78,8 @@ import {
     RetrievalModule,
     GenerationModule,
     ConversationModule,
+    TenantsModule,
+    KnowledgeBasesModule,
   ],
 
   controllers: [

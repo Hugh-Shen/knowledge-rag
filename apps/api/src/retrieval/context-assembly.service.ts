@@ -37,6 +37,10 @@ import {
   RetrievalService,
 } from './retrieval.service.js';
 
+import type {
+  TenantRole,
+} from '../common/authorization/authorization.types.js';
+
 function parseSectionPath(
   value: unknown,
 ): readonly string[] | undefined {
@@ -179,7 +183,7 @@ export class ContextAssemblyService {
     userId: string;
     tenant: {
       tenantId: string;
-      role: 'OWNER' | 'ADMIN';
+      role: TenantRole;
     };
     asOf?: Date;
   }): Promise<AssembledContext> {

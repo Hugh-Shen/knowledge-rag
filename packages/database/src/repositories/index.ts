@@ -51,6 +51,7 @@ export {
 
 export {
   DocumentRepository,
+  isIndexingJobIdempotencyConflict,
 } from './document.repository.js';
 
 export type {

@@ -1,5 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
+import { Prisma } from '../generated/prisma/client.js';
+
 import { PrismaService } from '../prisma.service.js';
 
 /**
@@ -105,12 +107,82 @@ export class DocumentRepository {
   ) {}
 
   /**
+   * 查询新文档上传的目标知识库。
+   *
+   * 只返回属于指定租户且处于 ACTIVE 状态的知识库。
+   * 是否抛出业务异常由调用方决定。
+   */
+  findActiveUploadTarget(input: {
+    tenantId: string;
+    knowledgeBaseId: string;
+  }) {
+    return this.prisma.knowledgeBase.findFirst({
+      where: {
+        id: input.knowledgeBaseId,
+        tenantId: input.tenantId,
+        status: 'ACTIVE',
+      },
+
+      select: {
+        id: true,
+      },
+    });
+  }
+
+  /**
+   * 查询已有文档新版本上传的目标文档。
+   *
+   * 只返回属于指定租户和知识库、ACTIVE 且未软删除的文档。
+   * 是否抛出业务异常由调用方决定。
+   */
+  findActiveDocumentUploadTarget(input: {
+    tenantId: string;
+    knowledgeBaseId: string;
+    documentId: string;
+  }) {
+    return this.prisma.document.findFirst({
+      where: {
+        id: input.documentId,
+        tenantId: input.tenantId,
+        knowledgeBaseId: input.knowledgeBaseId,
+        status: 'ACTIVE',
+        deletedAt: null,
+      },
+
+      select: {
+        id: true,
+      },
+    });
+  }
+
+  /**
    * 创建一份新的逻辑文档，以及它的第一个版本和索引任务。
    *
    * 三条业务记录必须在同一个数据库事务内创建。
+   *
+   * 事务内再次校验目标知识库并对其加行锁，
+   * 防止前置校验通过后知识库被并发归档（TOCTOU）。
+   * 目标无效时返回 null，不创建任何业务记录。
    */
   createInitialUpload(input: CreateDocumentUploadInput) {
     return this.prisma.$transaction(async (tx) => {
+      const lockedKnowledgeBase = await tx.$queryRaw<
+        Array<{ id: string }>
+      >(
+        Prisma.sql`
+          SELECT id::text AS id
+          FROM knowledge_bases
+          WHERE id = ${input.knowledgeBaseId}::uuid
+            AND tenant_id = ${input.tenantId}::uuid
+            AND status = 'ACTIVE'
+          FOR UPDATE
+        `,
+      );
+
+      if (lockedKnowledgeBase.length === 0) {
+        return null;
+      }
+
       const document = await tx.document.create({
         data: {
           id: input.documentId,
@@ -195,32 +267,38 @@ export class DocumentRepository {
    *
    * 版本号由数据库中已有的最大版本号递增得到，
    * 不能由前端决定。
+   *
+   * 事务内先对目标 Document 加行锁，再查询最新版本号并创建。
+   * 这样同一 Document 的并发版本上传会被串行化，
+   * 不会分配出重复的版本号；不同 Document 之间互不阻塞。
+   * 目标无效时返回 null，不创建任何业务记录。
    */
   createVersionUpload(
     input: CreateDocumentVersionUploadInput,
   ) {
     return this.prisma.$transaction(async (tx) => {
-      const document = await tx.document.findFirst({
-        where: {
-          id: input.documentId,
-          tenantId: input.tenantId,
-          knowledgeBaseId: input.knowledgeBaseId,
-          status: 'ACTIVE',
-          deletedAt: null,
-        },
+      const lockedDocument = await tx.$queryRaw<
+        Array<{ id: string }>
+      >(
+        Prisma.sql`
+          SELECT id::text AS id
+          FROM documents
+          WHERE id = ${input.documentId}::uuid
+            AND tenant_id = ${input.tenantId}::uuid
+            AND knowledge_base_id = ${input.knowledgeBaseId}::uuid
+            AND status = 'ACTIVE'
+            AND deleted_at IS NULL
+          FOR UPDATE
+        `,
+      );
 
-        select: {
-          id: true,
-        },
-      });
-
-      if (!document) {
+      if (lockedDocument.length === 0) {
         return null;
       }
 
       const latestVersion = await tx.documentVersion.aggregate({
         where: {
-          documentId: document.id,
+          documentId: input.documentId,
         },
 
         _max: {
@@ -234,7 +312,7 @@ export class DocumentRepository {
       const documentVersion = await tx.documentVersion.create({
         data: {
           id: input.documentVersionId,
-          documentId: document.id,
+          documentId: input.documentId,
 
           versionNumber,
 
@@ -264,7 +342,7 @@ export class DocumentRepository {
         data: {
           id: input.indexingJobId,
 
-          documentId: document.id,
+          documentId: input.documentId,
           documentVersionId: documentVersion.id,
 
           type: 'INDEX',
@@ -641,4 +719,34 @@ export class DocumentRepository {
       };
     });
   }
+}
+
+/**
+ * 判断异常是否由 IndexingJob.idempotencyKey 唯一约束冲突触发。
+ *
+ * 只识别该约束对应的 P2002，其他 Prisma 唯一约束异常
+ * （例如 storageKey 冲突）不会被误判为幂等冲突。
+ */
+export function isIndexingJobIdempotencyConflict(
+  error: unknown,
+): boolean {
+  if (
+    !(error instanceof Prisma.PrismaClientKnownRequestError) ||
+    error.code !== 'P2002'
+  ) {
+    return false;
+  }
+
+  const target = error.meta?.target;
+
+  const normalizedTarget = Array.isArray(target)
+    ? target.join(',')
+    : typeof target === 'string'
+      ? target
+      : '';
+
+  return (
+    normalizedTarget.includes('idempotency_key') ||
+    normalizedTarget.includes('idempotencyKey')
+  );
 }

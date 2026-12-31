@@ -5,8 +5,11 @@ import type { AuthenticatedUser } from '../../auth/auth.types.js';
 
 /**
  * 租户级角色。
+ *
+ * VIEWER 表示通过邀请码加入的只读成员，
+ * 不能生成邀请码，也不能管理租户设置。
  */
-export type TenantRole = 'OWNER' | 'ADMIN';
+export type TenantRole = 'OWNER' | 'ADMIN' | 'VIEWER';
 
 /**
  * 知识库级角色。

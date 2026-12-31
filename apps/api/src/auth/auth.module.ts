@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { JwtModule } from '@nestjs/jwt';
-import { DatabaseModule, UserRepository, AuthRepository } from '@knowledge-rag/database';
+import { DatabaseModule, UserRepository, AuthRepository, AuthorizationRepository, InvitationRepository } from '@knowledge-rag/database';
 import { AppConfigModule } from '../config/config.module.js';
 import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
@@ -64,6 +64,8 @@ import { JwtAccessGuard } from '../common/guards/jwt-access.guard.js';
     AuthService,
     AuthRepository,
     UserRepository,
+    AuthorizationRepository,
+    InvitationRepository,
     PasswordService,
     JwtAccessGuard,
   ],

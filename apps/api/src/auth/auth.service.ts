@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ConflictException,
   Injectable,
   UnauthorizedException,
@@ -8,9 +9,20 @@ import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { createHash,randomBytes } from 'node:crypto';
 
-import { AuthRepository, UserRepository } from '@knowledge-rag/database';
+import {
+  AuthRepository,
+  AuthorizationRepository,
+  InvitationRepository,
+  UserRepository,
+} from '@knowledge-rag/database';
+
 import type { UserProfileRecord } from '@knowledge-rag/database';
-import type { LoginRequest, RegisterRequest } from '@knowledge-rag/contracts';
+
+import type {
+  LoginRequest,
+  RegisterRequest,
+  TenantListResponse,
+} from '@knowledge-rag/contracts';
 
 import { PasswordService } from './password.service.js';
 import type { AccessTokenPayload } from './auth.types.js';
@@ -52,6 +64,10 @@ export class AuthService {
     private readonly userRepository: UserRepository,
 
     private readonly authRepository: AuthRepository,
+
+    private readonly invitationRepository: InvitationRepository,
+
+    private readonly authorizationRepository: AuthorizationRepository,
   ) {
     this.accessTokenTtlSeconds =
       this.configService.getOrThrow<number>(
@@ -67,8 +83,8 @@ export class AuthService {
   /**
    * 注册。
    *
-   * 新用户会创建自己的 Tenant，
-   * 并自动成为 OWNER。
+   * 填写邀请码时加入邀请码对应的租户，只读角色。
+   * 没有邀请码时创建自己的 Tenant，并自动成为 OWNER。
    */
   async register(input: RegisterRequest): Promise<AuthResult> {
     const passwordHash = await this.passwordService.hash(
@@ -88,39 +104,45 @@ export class AuthService {
         this.refreshTokenTtlDays * 24 * 60 * 60 * 1000,
     );
 
-    // 为租户名称生成不冲突的系统 slug。
-    const tenantSlug = this.createTenantSlug(
-      input.tenantName,
-    );
+    const baseRecord = {
+      email: input.email,
+      passwordHash,
+      displayName: input.displayName,
+
+      refreshTokenHash,
+      sessionExpiresAt,
+    };
+
+    let registration: {
+      user: AuthResult['user'];
+      tenant: AuthResult['tenant'];
+      sessionId: string;
+    };
 
     try {
-      const result = await this.authRepository.createRegistration({
-        email: input.email,
-        passwordHash,
-        displayName: input.displayName,
+      if (input.invitationCode) {
+        registration = await this.registerWithInvitation({
+          ...baseRecord,
+          invitationCode: input.invitationCode,
+          now,
+        });
+      } else {
+        if (!input.tenantName) {
+          throw new BadRequestException(
+            '请填写组织名称或邀请码',
+          );
+        }
 
-        tenantName: input.tenantName,
-        tenantSlug,
+        registration =
+          await this.authRepository.createRegistration({
+            ...baseRecord,
 
-        refreshTokenHash,
-        sessionExpiresAt,
-      });
-
-      const accessToken = await this.createAccessToken(
-        result.user.id,
-        result.sessionId,
-      );
-
-      return {
-        accessToken,
-        expiresIn: this.accessTokenTtlSeconds,
-
-        refreshToken,
-        refreshExpiresAt: sessionExpiresAt,
-
-        user: result.user,
-        tenant: result.tenant,
-      };
+            tenantName: input.tenantName,
+            tenantSlug: this.createTenantSlug(
+              input.tenantName,
+            ),
+          });
+      }
     } catch (error) {
       if (this.isUniqueConstraintError(error)) {
         throw new ConflictException(
@@ -130,6 +152,82 @@ export class AuthService {
 
       throw error;
     }
+
+    const accessToken = await this.createAccessToken(
+      registration.user.id,
+      registration.sessionId,
+    );
+
+    return {
+      accessToken,
+      expiresIn: this.accessTokenTtlSeconds,
+
+      refreshToken,
+      refreshExpiresAt: sessionExpiresAt,
+
+      user: registration.user,
+      tenant: registration.tenant,
+    };
+  }
+
+  /**
+   * 通过邀请码注册。
+   *
+   * 邀请码无效或已过期时直接拒绝，
+   * 不会退化为创建新租户。
+   */
+  private async registerWithInvitation(input: {
+    email: string;
+    passwordHash: string;
+    displayName: string;
+    refreshTokenHash: string;
+    sessionExpiresAt: Date;
+    invitationCode: string;
+    now: Date;
+  }) {
+    const invitation =
+      await this.invitationRepository.findActiveByCode(
+        input.invitationCode,
+        input.now,
+      );
+
+    if (!invitation) {
+      throw new BadRequestException(
+        '邀请码无效或已过期',
+      );
+    }
+
+    return this.authRepository.createInvitedRegistration({
+      email: input.email,
+      passwordHash: input.passwordHash,
+      displayName: input.displayName,
+
+      tenantId: invitation.tenantId,
+
+      refreshTokenHash: input.refreshTokenHash,
+      sessionExpiresAt: input.sessionExpiresAt,
+    });
+  }
+
+  /**
+   * 登录后取得用户所属的有效租户。
+   *
+   * 登录响应本身不携带租户信息，
+   * 前端需要它来确定后续请求使用的 tenantId。
+   */
+  async listTenants(userId: string): Promise<TenantListResponse> {
+    const memberships =
+      await this.authorizationRepository
+        .findTenantMembershipsForUser(userId);
+
+    return {
+      items: memberships.map((membership) => ({
+        id: membership.tenant.id,
+        name: membership.tenant.name,
+        slug: membership.tenant.slug,
+        role: membership.role,
+      })),
+    };
   }
 
   /**

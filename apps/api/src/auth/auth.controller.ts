@@ -23,6 +23,7 @@ import {
 import type {
   LoginRequest,
   RegisterRequest,
+  TenantListResponse,
 } from '@knowledge-rag/contracts';
 
 import type { UserProfileRecord } from '@knowledge-rag/database';
@@ -194,6 +195,23 @@ export class AuthController {
     return {
       user,
     };
+  }
+
+  /**
+   * 登录后取得用户所属的有效租户。
+   *
+   * 登录响应不包含租户信息，
+   * 前端依赖该接口确定后续请求使用的 tenantId。
+   */
+  @Get('tenants')
+  @UseGuards(JwtAccessGuard)
+  async listTenants(
+    @Req()
+    request: AuthenticatedRequest,
+  ): Promise<TenantListResponse> {
+    return this.authService.listTenants(
+      request.user.userId,
+    );
   }
 
   /**

@@ -29,6 +29,7 @@ export {
   AuthorizationRepository,
   ConversationRepository,
   DocumentRepository,
+  isIndexingJobIdempotencyConflict,
   DocumentIngestionRepository,
   VectorRepository,
   ContextRepository,

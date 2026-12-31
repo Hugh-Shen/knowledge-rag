@@ -6,10 +6,15 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 
+import { PinoLogger } from 'nestjs-pino';
+
 import { createHash, randomUUID } from 'node:crypto';
 import { Readable } from 'node:stream';
 
-import { DocumentRepository } from '@knowledge-rag/database';
+import {
+  DocumentRepository,
+  isIndexingJobIdempotencyConflict,
+} from '@knowledge-rag/database';
 
 import type { IndexDocumentJobPayload } from '@knowledge-rag/contracts';
 
@@ -74,7 +79,11 @@ export class DocumentsService {
 
     @Inject(OBJECT_STORAGE)
     private readonly storage: ObjectStorage,
-  ) {}
+
+    private readonly logger: PinoLogger,
+  ) {
+    this.logger.setContext(DocumentsService.name);
+  }
 
   /**
    * 创建新的逻辑文档。
@@ -98,8 +107,8 @@ export class DocumentsService {
 
   /**
    * 统一处理：
-   * 文件验证 -> Hash -> 幂等检查 -> 文件存储
-   * -> 数据库事务 -> BullMQ。
+   * 文件验证 -> Hash -> 幂等检查 -> 目标归属验证
+   * -> 文件存储 -> 数据库事务 -> BullMQ。
    */
   private async storeAndQueue(
     input: StoredUploadInput,
@@ -138,6 +147,14 @@ export class DocumentsService {
         indexingJob: existing,
       });
     }
+
+    /**
+     * 在写入 Storage 之前校验上传目标归属和状态。
+     *
+     * 目标无效时不执行 storage.put()，
+     * 避免先写文件再删除的补偿操作。
+     */
+    await this.verifyUploadTarget(input);
 
     const documentId = input.documentId ?? randomUUID();
     const documentVersionId = randomUUID();
@@ -206,29 +223,45 @@ export class DocumentsService {
 
         records = versionRecords;
       } else {
-        records = await this.documentRepository.createInitialUpload({
-          documentId,
+        const initialRecords =
+          await this.documentRepository.createInitialUpload({
+            documentId,
 
-          documentVersionId,
-          indexingJobId,
+            documentVersionId,
+            indexingJobId,
 
-          tenantId: scope.tenantId,
-          knowledgeBaseId: scope.knowledgeBaseId,
+            tenantId: scope.tenantId,
+            knowledgeBaseId: scope.knowledgeBaseId,
 
-          name: validatedFile.originalFilename.slice(0, 160),
+            name: validatedFile.originalFilename.slice(0, 160),
 
-          originalFilename: validatedFile.originalFilename,
-          mimeType: validatedFile.mimeType,
-          sizeBytes: file.buffer.length,
-          fileSha256,
-          storageKey,
+            originalFilename: validatedFile.originalFilename,
+            mimeType: validatedFile.mimeType,
+            sizeBytes: file.buffer.length,
+            fileSha256,
+            storageKey,
 
-          idempotencyKey,
-        });
+            idempotencyKey,
+          });
+
+        if (!initialRecords) {
+          throw new NotFoundException(
+            '目标知识库不存在或不可访问',
+          );
+        }
+
+        records = initialRecords;
       }
     } catch (error) {
-      await this.storage.delete(storageKey).catch(() => undefined);
-      throw error;
+      return this.handleUploadPersistenceError({
+        error,
+        scope,
+        idempotencyKey,
+        fileSha256,
+        storageKey,
+        documentId,
+        documentVersionId,
+      });
     }
 
     return this.enqueueIndexing({
@@ -237,6 +270,143 @@ export class DocumentsService {
       indexingJob: records.indexingJob,
       storageKey,
     });
+  }
+
+  /**
+   * 在写入 Storage 之前校验上传目标。
+   *
+   * 新文档：目标知识库必须存在、属于当前租户且为 ACTIVE。
+   * 新版本：目标文档必须存在、属于当前租户和知识库、
+   * 为 ACTIVE 且未软删除。
+   *
+   * 校验失败直接返回 NotFound，不写入 Storage。
+   */
+  private async verifyUploadTarget(
+    input: StoredUploadInput,
+  ): Promise<void> {
+    const { scope } = input;
+
+    if (input.documentId) {
+      const document =
+        await this.documentRepository
+          .findActiveDocumentUploadTarget({
+            tenantId: scope.tenantId,
+            knowledgeBaseId: scope.knowledgeBaseId,
+            documentId: input.documentId,
+          });
+
+      if (!document) {
+        throw new NotFoundException(
+          '目标文档不存在或不可访问',
+        );
+      }
+
+      return;
+    }
+
+    const knowledgeBase =
+      await this.documentRepository.findActiveUploadTarget({
+        tenantId: scope.tenantId,
+        knowledgeBaseId: scope.knowledgeBaseId,
+      });
+
+    if (!knowledgeBase) {
+      throw new NotFoundException(
+        '目标知识库不存在或不可访问',
+      );
+    }
+  }
+
+  /**
+   * 处理数据库持久化阶段的异常。
+   *
+   * - 幂等唯一约束冲突：删除本次写入的文件，
+   *   返回并发请求已经创建的业务结果。
+   * - 其他异常：删除本次写入的文件，保留原始异常。
+   */
+  private async handleUploadPersistenceError(input: {
+    error: unknown;
+    scope: DocumentAccessScope;
+    idempotencyKey: string;
+    fileSha256: string;
+    storageKey: string;
+    documentId: string;
+    documentVersionId: string;
+  }): Promise<DocumentUploadResult> {
+    if (isIndexingJobIdempotencyConflict(input.error)) {
+      await this.deleteStoredObject(input);
+
+      const existing =
+        await this.documentRepository.findUploadByIdempotencyKey(
+          input.idempotencyKey,
+        );
+
+      // 找不到对应记录时保留原始错误，
+      // 不能误判为成功的幂等请求。
+      if (!existing) {
+        throw input.error;
+      }
+
+      if (
+        existing.documentVersion.fileSha256 !==
+        input.fileSha256
+      ) {
+        throw new ConflictException(
+          '相同 Idempotency-Key 不能用于不同文件内容',
+        );
+      }
+
+      return this.toUploadResult({
+        documentId: existing.documentId,
+        documentVersion: existing.documentVersion,
+        indexingJob: existing,
+      });
+    }
+
+    await this.deleteStoredObject(input);
+    throw input.error;
+  }
+
+  /**
+   * 删除本次上传写入的 Storage 对象。
+   *
+   * 清理失败不覆盖最初的数据库异常，
+   * 只记录结构化日志，为后续孤立文件清理留下线索。
+   */
+  private async deleteStoredObject(input: {
+    scope: DocumentAccessScope;
+    storageKey: string;
+    documentId: string;
+    documentVersionId: string;
+    error?: unknown;
+  }): Promise<void> {
+    try {
+      await this.storage.delete(input.storageKey);
+    } catch (cleanupError) {
+      this.logger.error(
+        {
+          tenantId: input.scope.tenantId,
+          knowledgeBaseId: input.scope.knowledgeBaseId,
+          documentId: input.documentId,
+          documentVersionId: input.documentVersionId,
+          storageKey: input.storageKey,
+          compensation: 'storage-delete-failed',
+          originalErrorMessage: this.describeError(input.error),
+          err: cleanupError,
+        },
+        'Upload compensation failed to delete stored object',
+      );
+    }
+  }
+
+  private describeError(error: unknown): string | undefined {
+    if (!error) {
+      return undefined;
+    }
+
+    return error instanceof Error
+      ? error.message
+      : String(error);
   }
 
   /**
